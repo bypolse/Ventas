@@ -167,3 +167,17 @@ def actualizar_producto(id_producto, nombre, precio, costo, stock, imagen_path):
     conn.commit()
     conn.close()
 
+def obtener_ventas_del_dia(fecha):
+    """Retorna una lista de ventas para una fecha específica 'YYYY-MM-DD'."""
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id, fecha, monto, ganancia, descripcion 
+        FROM ventas 
+        WHERE fecha = ?
+        ORDER BY id DESC
+    """, (fecha,))
+    ventas = cursor.fetchall()
+    conn.close()
+    return ventas
+

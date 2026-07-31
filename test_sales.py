@@ -110,5 +110,13 @@ class TestDatabase(unittest.TestCase):
         productos_despues = database.obtener_productos()
         self.assertEqual(len(productos_despues), 0)
 
+    def test_obtener_ventas_del_dia(self):
+        database.registrar_venta("2026-07-30", 150.0, 45.0, "Venta del 30")
+        database.registrar_venta("2026-07-31", 200.0, 60.0, "Venta del 31")
+
+        ventas = database.obtener_ventas_del_dia("2026-07-30")
+        self.assertEqual(len(ventas), 1)
+        self.assertEqual(ventas[0][4], "Venta del 30")
+
 if __name__ == "__main__":
     unittest.main()

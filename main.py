@@ -27,6 +27,199 @@ database.inicializar_db()
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes_productos")
 os.makedirs(IMG_DIR, exist_ok=True)
 
+# --- SISTEMA DE TRADUCCIÓN ---
+MONTHS_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
+MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+TRANSLATIONS = {
+    "es": {
+        "title": "Gestor de Ventas e Inventario",
+        "tab_ventas": " Ventas ",
+        "tab_productos": " Productos ",
+        "manual_sale_title": "Registrar Venta Manual",
+        "date_select_label": "Fecha (Seleccionar):",
+        "amount_label": "Monto de la Venta ($):",
+        "auto_calc_label": "Calcular ganancia automática (20%)",
+        "profit_label": "Ganancia Generada ($):",
+        "desc_label": "Descripción (Opcional):",
+        "btn_save_sale": "Registrar Venta",
+        "btn_clear_fields": "Limpiar Campos",
+        "filter_month_label": "Mes de consulta:",
+        "filter_year_label": "Año:",
+        "filter_day_label": "Ver solo día seleccionado",
+        "kpi_sales_month": "Ventas del Mes",
+        "kpi_sales_day": "Ventas del Día",
+        "kpi_billed": "Total Facturado",
+        "kpi_net": "Total Neto (Total - 20%)",
+        "kpi_profit": "Ganancia Total (20%)",
+        "history_title": "Historial de Ventas Mensuales",
+        "btn_delete_sale": "Eliminar Registro Seleccionado",
+        "col_id": "ID",
+        "col_date": "Fecha",
+        "col_amount": "Monto ($)",
+        "col_profit": "Ganancia ($)",
+        "col_desc": "Descripción",
+        "catalog_title": "Catálogo de Productos e Inventario",
+        "btn_add_product": "+ Añadir Producto",
+        "no_products": "No hay productos registrados. Presiona '+ Añadir Producto'.",
+        "prod_price_cost": "Precio: ${precio:,.2f}  |  Costo: ${costo:,.2f}",
+        "prod_stock": "Stock: {stock} unidades",
+        "btn_sell": "Vender (1 ud)",
+        "btn_edit": "Editar",
+        "btn_delete": "Eliminar",
+        "modal_new_title": "Añadir Nuevo Producto",
+        "modal_edit_title": "Editar Producto",
+        "modal_new_header": "Nuevo Producto",
+        "modal_edit_header": "Editar Producto",
+        "field_name": "Nombre del Producto:",
+        "field_price": "Precio de Venta ($):",
+        "field_cost": "Costo de Adquisición / Producción ($):",
+        "field_stock_init": "Stock Inicial:",
+        "field_stock_curr": "Stock Actual:",
+        "field_image": "Imagen (PNG/JPG/JPEG):",
+        "drag_drop": "Arrastra una imagen (PNG, JPG, JPEG) aquí\no haz clic para buscar...",
+        "drag_drop_selected": "Imagen: {filename}\n(Arrastra otra o haz clic para cambiar)",
+        "btn_cancel": "Cancelar",
+        "btn_save_prod": "Guardar Producto",
+        "btn_save_changes": "Guardar Cambios",
+        "validation_err": "Error de Validación",
+        "name_req": "El nombre es obligatorio.",
+        "price_pos": "El precio de venta debe ser un número positivo.",
+        "cost_pos": "El costo debe ser un número positivo o cero.",
+        "stock_pos": "El stock debe ser un número entero positivo o cero.",
+        "success": "Éxito",
+        "added_ok": "Producto '{nombre}' añadido correctamente.",
+        "updated_ok": "Producto '{nombre}' actualizado correctamente.",
+        "save_err": "No se pudo guardar el producto: {e}",
+        "edit_not_found": "No se encontró el producto a editar.",
+        "confirm_delete_title": "Confirmar Eliminación",
+        "confirm_delete_desc": "¿Está seguro de que desea eliminar el producto '{nombre}'?\nEsta acción es irreversible.",
+        "stock_update_err": "No se pudo actualizar el stock: {e}",
+        "stock_out_title": "Stock Agotado",
+        "stock_out_desc": "No hay stock suficiente para vender '{nombre}'.",
+        "sell_success_title": "Venta Exitosa",
+        "sell_success_desc": "Se ha vendido 1 unidad de '{nombre}' por ${precio:,.2f}.\nLa venta se registró en el historial.",
+        "sell_err": "Ocurrió un error al procesar la venta: {e}",
+        "delete_sale_confirm_title": "Confirmar",
+        "delete_sale_confirm_desc": "¿Desea eliminar la venta seleccionada?\nEsta acción no se puede deshacer.",
+        "delete_sale_success": "Venta eliminada correctamente.",
+        "delete_sale_err": "No se pudo eliminar el registro: {e}",
+        "delete_sale_select_err": "Seleccione un registro de venta en la tabla para eliminar.",
+        "attention": "Atención",
+        "date_format_err": "La fecha debe estar en formato AAAA-MM-DD.",
+        "amount_pos_err": "El monto debe ser un número positivo.",
+        "profit_pos_err": "La ganancia debe ser un número positivo o cero.",
+        "manual_sale_success": "La venta se ha registrado manualmente.",
+        "cal_modal_title": "Seleccionar Fecha",
+        "btn_accept": "Aceptar",
+        "config_lang_btn": "🌐 ES",
+        "config_theme_btn_dark": "🌙 Oscuro",
+        "config_theme_btn_light": "☀️ Claro",
+        "tab_config": " Configuración ",
+        "config_header": "Ajustes y Configuración de la Aplicación",
+        "lang_section": "Idioma del Sistema",
+        "theme_section": "Tema de Color",
+        "btn_config": "⚙ Configuración",
+        "btn_espanol": "Español",
+        "btn_ingles": "Inglés",
+        "btn_modo_claro": "Modo Claro",
+        "btn_modo_oscuro": "Modo Oscuro"
+    },
+    "en": {
+        "title": "Sales & Inventory Manager",
+        "tab_ventas": " Sales ",
+        "tab_productos": " Products ",
+        "manual_sale_title": "Register Manual Sale",
+        "date_select_label": "Date (Select):",
+        "amount_label": "Sale Amount ($):",
+        "auto_calc_label": "Calculate profit automatically (20%)",
+        "profit_label": "Profit Generated ($):",
+        "desc_label": "Description (Optional):",
+        "btn_save_sale": "Register Sale",
+        "btn_clear_fields": "Clear Fields",
+        "filter_month_label": "Filter Month:",
+        "filter_year_label": "Year:",
+        "filter_day_label": "View selected day only",
+        "kpi_sales_month": "Sales of the Month",
+        "kpi_sales_day": "Sales of the Day",
+        "kpi_billed": "Total Billed",
+        "kpi_net": "Total Net (Total - 20%)",
+        "kpi_profit": "Total Profit (20%)",
+        "history_title": "Monthly Sales History",
+        "btn_delete_sale": "Delete Selected Record",
+        "col_id": "ID",
+        "col_date": "Date",
+        "col_amount": "Amount ($)",
+        "col_profit": "Profit ($)",
+        "col_desc": "Description",
+        "catalog_title": "Product Catalog & Inventory",
+        "btn_add_product": "+ Add Product",
+        "no_products": "No products registered. Press '+ Add Product'.",
+        "prod_price_cost": "Price: ${precio:,.2f}  |  Cost: ${costo:,.2f}",
+        "prod_stock": "Stock: {stock} units",
+        "btn_sell": "Sell (1 unit)",
+        "btn_edit": "Edit",
+        "btn_delete": "Delete",
+        "modal_new_title": "Add New Product",
+        "modal_edit_title": "Edit Product",
+        "modal_new_header": "New Product",
+        "modal_edit_header": "Edit Product",
+        "field_name": "Product Name:",
+        "field_price": "Sale Price ($):",
+        "field_cost": "Acquisition / Production Cost ($):",
+        "field_stock_init": "Initial Stock:",
+        "field_stock_curr": "Current Stock:",
+        "field_image": "Image (PNG/JPG/JPEG):",
+        "drag_drop": "Drag an image (PNG, JPG, JPEG) here\nor click to browse...",
+        "drag_drop_selected": "Image: {filename}\n(Drag another or click to change)",
+        "btn_cancel": "Cancel",
+        "btn_save_prod": "Save Product",
+        "btn_save_changes": "Save Changes",
+        "validation_err": "Validation Error",
+        "name_req": "Name is required.",
+        "price_pos": "Sale price must be a positive number.",
+        "cost_pos": "Cost must be a positive number or zero.",
+        "stock_pos": "Stock must be a positive integer or zero.",
+        "success": "Success",
+        "added_ok": "Product '{nombre}' added successfully.",
+        "updated_ok": "Product '{nombre}' updated successfully.",
+        "save_err": "Could not save product: {e}",
+        "edit_not_found": "Product to edit was not found.",
+        "confirm_delete_title": "Confirm Deletion",
+        "confirm_delete_desc": "Are you sure you want to delete product '{nombre}'?\nThis action is irreversible.",
+        "stock_update_err": "Could not update stock: {e}",
+        "stock_out_title": "Out of Stock",
+        "stock_out_desc": "Not enough stock to sell '{nombre}'.",
+        "sell_success_title": "Successful Sale",
+        "sell_success_desc": "Sold 1 unit of '{nombre}' for ${precio:,.2f}.\nThe sale was registered in history.",
+        "sell_err": "An error occurred while processing the sale: {e}",
+        "delete_sale_confirm_title": "Confirm",
+        "delete_sale_confirm_desc": "Do you want to delete the selected sale?\nThis action cannot be undone.",
+        "delete_sale_success": "Sale deleted successfully.",
+        "delete_sale_err": "Could not delete record: {e}",
+        "delete_sale_select_err": "Select a sale record in the table to delete.",
+        "attention": "Attention",
+        "date_format_err": "Date must be in YYYY-MM-DD format.",
+        "amount_pos_err": "Amount must be a positive number.",
+        "profit_pos_err": "Profit must be a positive number or zero.",
+        "manual_sale_success": "The sale has been registered manually.",
+        "cal_modal_title": "Select Date",
+        "btn_accept": "Accept",
+        "config_lang_btn": "🌐 EN",
+        "config_theme_btn_dark": "🌙 Dark",
+        "config_theme_btn_light": "☀️ Light",
+        "tab_config": " Settings ",
+        "config_header": "Application Settings & Configuration",
+        "lang_section": "System Language",
+        "theme_section": "Color Theme",
+        "btn_config": "⚙ Settings",
+        "btn_espanol": "Spanish",
+        "btn_ingles": "English",
+        "btn_modo_claro": "Light Mode",
+        "btn_modo_oscuro": "Dark Mode"
+    }
+}
+
 
 class ScrollableFrame(ttk.Frame):
     """Contenedor desplazable que simula un panel con scrollbar vertical."""
@@ -70,10 +263,13 @@ class ScrollableFrame(ttk.Frame):
 class VentasApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Gestor de Ventas e Inventario - Modo Oscuro")
         self.root.geometry("1050x700")
-        self.root.configure(bg="#18181b")
         self.root.minsize(950, 600)
+
+        # Variables de configuración
+        self.current_lang = "es"
+        self.current_theme = "dark"
+        self.primary_color = "#00f2fe"
 
         # Mantener referencias de imágenes en memoria
         self.img_references = {}
@@ -84,12 +280,19 @@ class VentasApp:
         self.ganancia_var = tk.StringVar()
         self.descripcion_var = tk.StringVar()
         self.auto_calcular = tk.BooleanVar(value=True)
+        self.filtrar_dia_var = tk.BooleanVar(value=False)
 
         self.mes_filtro_var = tk.StringVar()
         self.anio_filtro_var = tk.StringVar()
 
-        # Estilo oscuro
+        # Estilo oscuro inicial
         self.setup_dark_styles()
+        
+        # Título dinámico
+        self.root.title(self.tr("title"))
+
+        # Construir barra de configuración superior
+        self.build_top_bar()
 
         # Crear estructura de pestañas (Notebook)
         self.notebook = ttk.Notebook(self.root)
@@ -98,62 +301,316 @@ class VentasApp:
         # Inicializar pestañas
         self.tab_ventas = ttk.Frame(self.notebook)
         self.tab_productos = ttk.Frame(self.notebook)
+        self.tab_config = ttk.Frame(self.notebook)
 
-        self.notebook.add(self.tab_ventas, text=" Ventas ")
-        self.notebook.add(self.tab_productos, text=" Productos ")
+        self.notebook.add(self.tab_ventas, text=self.tr("tab_ventas"))
+        self.notebook.add(self.tab_productos, text=self.tr("tab_productos"))
+        self.notebook.add(self.tab_config, text=self.tr("tab_config"))
 
         # Construir layouts de cada pestaña
         self.build_ventas_tab()
         self.build_productos_tab()
+        self.build_config_tab()
 
         # Inicializar datos y refrescar interfaces
         self.inicializar_filtros_ventas()
         self.actualizar_vista_ventas()
         self.actualizar_vista_productos()
 
+    def tr(self, key, **kwargs):
+        """Retorna la cadena traducida para el idioma actual."""
+        text = TRANSLATIONS.get(self.current_lang, {}).get(key, key)
+        if kwargs:
+            return text.format(**kwargs)
+        return text
+
+    def get_card_bg(self):
+        """Retorna el color de fondo de las tarjetas según el tema actual."""
+        return "#ffffff" if self.current_theme == "light" else "#1d1d36"
+
+    def build_top_bar(self):
+        """Crea la barra superior con el título de la app y el botón de configuración."""
+        self.top_bar = ttk.Frame(self.root, padding=(15, 10, 15, 0))
+        self.top_bar.pack(fill=tk.X)
+        
+        # Título principal
+        self.lbl_app_title = ttk.Label(self.top_bar, text=self.tr("title"), font=("Helvetica", 14, "bold"))
+        self.lbl_app_title.pack(side=tk.LEFT)
+        
+        # Panel de controles a la derecha
+        ctrl_frame = ttk.Frame(self.top_bar)
+        ctrl_frame.pack(side=tk.RIGHT)
+        
+        # Botón para ir a la pestaña de configuración
+        self.btn_config_nav = ttk.Button(ctrl_frame, text=self.tr("btn_config"), style="Secondary.TButton", command=self.ir_a_configuracion)
+        self.btn_config_nav.pack(side=tk.LEFT, padx=5)
+
+    def ir_a_configuracion(self):
+        """Cambia la pestaña activa del Notebook a la pestaña de Configuración."""
+        self.notebook.select(self.tab_config)
+
+    def set_language(self, lang):
+        """Cambia el idioma del sistema y refresca los textos."""
+        if self.current_lang != lang:
+            self.current_lang = lang
+            self.traducir_ui()
+            self.actualizar_estados_botones_config()
+
+    def set_theme(self, theme):
+        """Cambia el tema visual del sistema."""
+        if self.current_theme != theme:
+            self.current_theme = theme
+            if theme == "light":
+                self.setup_light_styles()
+                self.actualizar_colores_widgets(
+                    self.root, 
+                    bg_color="#f3f4f6", 
+                    card_bg="#ffffff", 
+                    fg_color="#1f2937", 
+                    muted_fg="#4b5563", 
+                    entry_bg="#ffffff", 
+                    entry_fg="#1f2937", 
+                    border_color="#d1d5db"
+                )
+            else:
+                self.setup_dark_styles()
+                self.actualizar_colores_widgets(
+                    self.root, 
+                    bg_color="#131326", 
+                    card_bg="#1d1d36", 
+                    fg_color="#ffffff", 
+                    muted_fg="#a2a2d0", 
+                    entry_bg="#252547", 
+                    entry_fg="#ffffff", 
+                    border_color="#2d2d54"
+                )
+            self.actualizar_vista_productos()
+            self.actualizar_vista_ventas()
+            self.actualizar_estados_botones_config()
+
+    def actualizar_estados_botones_config(self):
+        """Alterna el estilo visual (Primary/Secondary) de los botones en la configuración según la selección activa."""
+        if self.current_lang == "es":
+            self.btn_lang_es.configure(style="Primary.TButton")
+            self.btn_lang_en.configure(style="Secondary.TButton")
+        else:
+            self.btn_lang_es.configure(style="Secondary.TButton")
+            self.btn_lang_en.configure(style="Primary.TButton")
+
+        if self.current_theme == "light":
+            self.btn_theme_light.configure(style="Primary.TButton")
+            self.btn_theme_dark.configure(style="Secondary.TButton")
+        else:
+            self.btn_theme_light.configure(style="Secondary.TButton")
+            self.btn_theme_dark.configure(style="Primary.TButton")
+
+    def build_config_tab(self):
+        """Diseña la interfaz de la pestaña de configuración."""
+        container = ttk.Frame(self.tab_config)
+        container.pack(fill=tk.BOTH, expand=True, padx=25, pady=25)
+
+        # Encabezado
+        self.lbl_config_header = ttk.Label(container, text=self.tr("config_header"), style="Section.TLabel", font=("Helvetica", 12, "bold"))
+        self.lbl_config_header.pack(anchor="w", pady=(0, 20))
+
+        # --- SECCIÓN DE IDIOMA ---
+        self.card_lang = ttk.Frame(container, style="Card.TFrame", padding=15)
+        self.card_lang.pack(fill=tk.X, pady=(0, 15))
+
+        self.lbl_lang_section = ttk.Label(self.card_lang, text=self.tr("lang_section"), style="Section.TLabel")
+        self.lbl_lang_section.pack(anchor="w", pady=(0, 10))
+
+        btn_lang_frame = ttk.Frame(self.card_lang, style="Card.TFrame")
+        btn_lang_frame.pack(anchor="w")
+
+        self.btn_lang_es = ttk.Button(btn_lang_frame, text=self.tr("btn_espanol"), style="Primary.TButton", command=lambda: self.set_language("es"))
+        self.btn_lang_es.pack(side=tk.LEFT, padx=(0, 10))
+
+        self.btn_lang_en = ttk.Button(btn_lang_frame, text=self.tr("btn_ingles"), style="Secondary.TButton", command=lambda: self.set_language("en"))
+        self.btn_lang_en.pack(side=tk.LEFT)
+
+        # --- SECCIÓN DE TEMA ---
+        self.card_theme = ttk.Frame(container, style="Card.TFrame", padding=15)
+        self.card_theme.pack(fill=tk.X)
+
+        self.lbl_theme_section = ttk.Label(self.card_theme, text=self.tr("theme_section"), style="Section.TLabel")
+        self.lbl_theme_section.pack(anchor="w", pady=(0, 10))
+
+        btn_theme_frame = ttk.Frame(self.card_theme, style="Card.TFrame")
+        btn_theme_frame.pack(anchor="w")
+
+        self.btn_theme_light = ttk.Button(btn_theme_frame, text=self.tr("btn_modo_claro"), style="Secondary.TButton", command=lambda: self.set_theme("light"))
+        self.btn_theme_light.pack(side=tk.LEFT, padx=(0, 10))
+
+        self.btn_theme_dark = ttk.Button(btn_theme_frame, text=self.tr("btn_modo_oscuro"), style="Primary.TButton", command=lambda: self.set_theme("dark"))
+        self.btn_theme_dark.pack(side=tk.LEFT)
+
+        self.actualizar_estados_botones_config()
+
+    def reconstruir_config_tab_textos(self):
+        """Actualiza todas las etiquetas y textos dentro de la pestaña de configuración."""
+        self.lbl_config_header.configure(text=self.tr("config_header"))
+        self.lbl_lang_section.configure(text=self.tr("lang_section"))
+        self.lbl_theme_section.configure(text=self.tr("theme_section"))
+        self.btn_lang_es.configure(text=self.tr("btn_espanol"))
+        self.btn_lang_en.configure(text=self.tr("btn_ingles"))
+        self.btn_theme_light.configure(text=self.tr("btn_modo_claro"))
+        self.btn_theme_dark.configure(text=self.tr("btn_modo_oscuro"))
+
     def setup_dark_styles(self):
+        self.root.configure(bg="#131326")
         style = ttk.Style()
         style.theme_use("clam")
 
         # Configurar colores globales en Clam
-        style.configure(".", font=("Helvetica", 10), background="#18181b", foreground="#f4f4f5")
+        style.configure(".", font=("Helvetica", 10), background="#131326", foreground="#ffffff")
         
         # Estilos de Frame
-        style.configure("TFrame", background="#18181b")
-        style.configure("Card.TFrame", background="#242427", relief="flat", borderwidth=0)
+        style.configure("TFrame", background="#131326")
+        style.configure("Card.TFrame", background="#1d1d36", relief="flat", borderwidth=0)
         
         # Pestañas (Notebook)
-        style.configure("TNotebook", background="#18181b", borderwidth=0)
+        style.configure("TNotebook", background="#131326", borderwidth=0)
         style.configure("TNotebook.Tab", 
-                        background="#242427", 
-                        foreground="#a1a1aa", 
-                        padding=[15, 6], 
-                        font=("Helvetica", 10, "bold"), 
-                        borderwidth=0)
+                         background="#1d1d36", 
+                         foreground="#a2a2d0", 
+                         padding=[15, 6], 
+                         font=("Helvetica", 10, "bold"), 
+                         borderwidth=0)
         style.map("TNotebook.Tab", 
-                  background=[("selected", "#6366f1")], 
-                  foreground=[("selected", "#ffffff")])
+                  background=[("selected", "#00f2fe")], 
+                  foreground=[("selected", "#131326")])
 
         # Etiquetas
-        style.configure("TLabel", background="#18181b", foreground="#e4e4e7")
-        style.configure("Card.TLabel", background="#242427", foreground="#e4e4e7")
-        style.configure("Title.TLabel", font=("Helvetica", 15, "bold"), background="#18181b", foreground="#ffffff")
-        style.configure("Section.TLabel", font=("Helvetica", 12, "bold"), background="#242427", foreground="#ffffff")
+        style.configure("TLabel", background="#131326", foreground="#ffffff")
+        style.configure("Card.TLabel", background="#1d1d36", foreground="#ffffff")
+        style.configure("Title.TLabel", font=("Helvetica", 15, "bold"), background="#131326", foreground="#ffffff")
+        style.configure("Section.TLabel", font=("Helvetica", 12, "bold"), background="#1d1d36", foreground="#ffffff")
         
         # KPIs
-        style.configure("KpiNum.TLabel", font=("Helvetica", 20, "bold"), background="#242427")
-        style.configure("KpiLabel.TLabel", font=("Helvetica", 9), background="#242427", foreground="#a1a1aa")
+        style.configure("KpiNum.TLabel", font=("Helvetica", 20, "bold"), background="#1d1d36", foreground="#00f2fe")
+        style.configure("KpiLabel.TLabel", font=("Helvetica", 9), background="#1d1d36", foreground="#a2a2d0")
         
         # Botones
         style.configure("Primary.TButton", 
                         font=("Helvetica", 10, "bold"), 
-                        background="#6366f1", 
+                        background="#00f2fe", 
+                        foreground="#131326", 
+                        borderwidth=0, 
+                        focuscolor="none",
+                        padding=[12, 6])
+        style.map("Primary.TButton",
+                  background=[("active", "#00dbe6"), ("pressed", "#00c5cf")],
+                  foreground=[("active", "#131326"), ("pressed", "#131326")])
+
+        style.configure("Danger.TButton", 
+                        font=("Helvetica", 9, "bold"), 
+                        background="#ff3366", 
+                        foreground="#ffffff", 
+                        borderwidth=0, 
+                        focuscolor="none",
+                        padding=[12, 6])
+        style.map("Danger.TButton",
+                  background=[("active", "#e62255"), ("pressed", "#cd1144")])
+
+        style.configure("Secondary.TButton", 
+                        font=("Helvetica", 9, "bold"), 
+                        background="#252547", 
+                        foreground="#a2a2d0", 
+                        borderwidth=0, 
+                        focuscolor="none",
+                        padding=[12, 6])
+        style.map("Secondary.TButton",
+                  background=[("active", "#2d2d54"), ("pressed", "#1f1f3b")])
+
+        # Comboboxes y DateEntry
+        style.configure("TCombobox", 
+                        fieldbackground="#252547", 
+                        background="#252547", 
+                        foreground="#ffffff", 
+                        arrowcolor="#00f2fe",
+                        borderwidth=0,
+                        arrowsize=12,
+                        relief="flat")
+        style.configure("DateEntry", 
+                        fieldbackground="#252547", 
+                        background="#252547", 
+                        foreground="#ffffff", 
+                        arrowcolor="#00f2fe",
+                        borderwidth=0,
+                        arrowsize=12,
+                        relief="flat")
+        self.root.option_add("*TCombobox*Listbox.background", "#252547")
+        self.root.option_add("*TCombobox*Listbox.foreground", "#ffffff")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#00f2fe")
+        self.root.option_add("*TCombobox*Listbox.selectForeground", "#131326")
+
+        # Scrollbars
+        style.configure("Vertical.TScrollbar", gripcount=0, background="#252547", troughcolor="#131326", bordercolor="#131326", arrowcolor="#00f2fe")
+
+        # Treeview (Tabla)
+        style.configure("Treeview", 
+                        background="#1d1d36", 
+                        foreground="#ffffff", 
+                        fieldbackground="#1d1d36", 
+                        rowheight=28,
+                        font=("Helvetica", 9),
+                        borderwidth=0)
+        style.configure("Treeview.Heading", 
+                        font=("Helvetica", 10, "bold"), 
+                        background="#252547", 
+                        foreground="#a2a2d0", 
+                        borderwidth=0)
+        style.map("Treeview",
+                  background=[("selected", "#00f2fe")],
+                  foreground=[("selected", "#131326")])
+
+    def setup_light_styles(self):
+        self.primary_color = "#0284c7"
+        self.root.configure(bg="#f3f4f6")
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        # Configurar colores globales en Clam para Modo Claro
+        style.configure(".", font=("Helvetica", 10), background="#f3f4f6", foreground="#1f2937")
+        
+        # Estilos de Frame
+        style.configure("TFrame", background="#f3f4f6")
+        style.configure("Card.TFrame", background="#ffffff", relief="flat", borderwidth=0)
+        
+        # Pestañas (Notebook)
+        style.configure("TNotebook", background="#f3f4f6", borderwidth=0)
+        style.configure("TNotebook.Tab", 
+                         background="#ffffff", 
+                         foreground="#4b5563", 
+                         padding=[15, 6], 
+                         font=("Helvetica", 10, "bold"), 
+                         borderwidth=0)
+        style.map("TNotebook.Tab", 
+                  background=[("selected", "#0284c7")], 
+                  foreground=[("selected", "#ffffff")])
+
+        # Etiquetas
+        style.configure("TLabel", background="#f3f4f6", foreground="#1f2937")
+        style.configure("Card.TLabel", background="#ffffff", foreground="#1f2937")
+        style.configure("Title.TLabel", font=("Helvetica", 15, "bold"), background="#f3f4f6", foreground="#1f2937")
+        style.configure("Section.TLabel", font=("Helvetica", 12, "bold"), background="#ffffff", foreground="#1f2937")
+        
+        # KPIs
+        style.configure("KpiNum.TLabel", font=("Helvetica", 20, "bold"), background="#ffffff", foreground="#0284c7")
+        style.configure("KpiLabel.TLabel", font=("Helvetica", 9), background="#ffffff", foreground="#4b5563")
+        
+        # Botones
+        style.configure("Primary.TButton", 
+                        font=("Helvetica", 10, "bold"), 
+                        background="#0284c7", 
                         foreground="#ffffff", 
                         borderwidth=0, 
                         focuscolor="none",
                         padding=[12, 6])
         style.map("Primary.TButton",
-                  background=[("active", "#4f46e5"), ("pressed", "#4338ca")])
+                  background=[("active", "#0369a1"), ("pressed", "#075985")],
+                  foreground=[("active", "#ffffff"), ("pressed", "#ffffff")])
 
         style.configure("Danger.TButton", 
                         font=("Helvetica", 9, "bold"), 
@@ -167,55 +624,121 @@ class VentasApp:
 
         style.configure("Secondary.TButton", 
                         font=("Helvetica", 9, "bold"), 
-                        background="#3f3f46", 
-                        foreground="#ffffff", 
+                        background="#e5e7eb", 
+                        foreground="#4b5563", 
                         borderwidth=0, 
                         focuscolor="none",
                         padding=[12, 6])
         style.map("Secondary.TButton",
-                  background=[("active", "#52525b"), ("pressed", "#27272a")])
+                  background=[("active", "#d1d5db"), ("pressed", "#9ca3af")])
 
         # Comboboxes y DateEntry
         style.configure("TCombobox", 
-                        fieldbackground="#2d2d30", 
-                        background="#3f3f46", 
-                        foreground="#ffffff", 
-                        arrowcolor="#ffffff",
+                        fieldbackground="#ffffff", 
+                        background="#e5e7eb", 
+                        foreground="#1f2937", 
+                        arrowcolor="#0284c7",
                         borderwidth=0,
                         arrowsize=12,
                         relief="flat")
         style.configure("DateEntry", 
-                        fieldbackground="#2d2d30", 
-                        background="#3f3f46", 
-                        foreground="#ffffff", 
-                        arrowcolor="#ffffff",
+                        fieldbackground="#ffffff", 
+                        background="#e5e7eb", 
+                        foreground="#1f2937", 
+                        arrowcolor="#0284c7",
                         borderwidth=0,
                         arrowsize=12,
                         relief="flat")
-        self.root.option_add("*TCombobox*Listbox.background", "#2d2d30")
-        self.root.option_add("*TCombobox*Listbox.foreground", "#ffffff")
-        self.root.option_add("*TCombobox*Listbox.selectBackground", "#6366f1")
+        self.root.option_add("*TCombobox*Listbox.background", "#ffffff")
+        self.root.option_add("*TCombobox*Listbox.foreground", "#1f2937")
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#0284c7")
         self.root.option_add("*TCombobox*Listbox.selectForeground", "#ffffff")
 
         # Scrollbars
-        style.configure("Vertical.TScrollbar", gripcount=0, background="#3f3f46", troughcolor="#18181b", bordercolor="#18181b", arrowcolor="#ffffff")
+        style.configure("Vertical.TScrollbar", gripcount=0, background="#e5e7eb", troughcolor="#f3f4f6", bordercolor="#f3f4f6", arrowcolor="#0284c7")
 
         # Treeview (Tabla)
         style.configure("Treeview", 
-                        background="#242427", 
-                        foreground="#e4e4e7", 
-                        fieldbackground="#242427", 
+                        background="#ffffff", 
+                        foreground="#1f2937", 
+                        fieldbackground="#ffffff", 
                         rowheight=28,
                         font=("Helvetica", 9),
                         borderwidth=0)
         style.configure("Treeview.Heading", 
                         font=("Helvetica", 10, "bold"), 
-                        background="#3f3f46", 
-                        foreground="#ffffff", 
+                        background="#e5e7eb", 
+                        foreground="#4b5563", 
                         borderwidth=0)
         style.map("Treeview",
-                  background=[("selected", "#6366f1")],
+                  background=[("selected", "#0284c7")],
                   foreground=[("selected", "#ffffff")])
+
+
+
+    def traducir_ui(self):
+        self.root.title(self.tr("title"))
+        self.lbl_app_title.configure(text=self.tr("title"))
+        self.btn_config_nav.configure(text=self.tr("btn_config"))
+        self.notebook.tab(0, text=self.tr("tab_ventas"))
+        self.notebook.tab(1, text=self.tr("tab_productos"))
+        self.notebook.tab(2, text=self.tr("tab_config"))
+        
+        self.lbl_catalog_title.configure(text=self.tr("catalog_title"))
+        self.btn_add_product.configure(text=self.tr("btn_add_product"))
+        
+        self.inicializar_filtros_ventas()
+        self.reconstruir_ventas_tab_textos()
+        self.reconstruir_config_tab_textos()
+        self.actualizar_vista_ventas()
+        self.actualizar_vista_productos()
+
+    def actualizar_colores_widgets(self, widget, bg_color, card_bg, fg_color, muted_fg, entry_bg, entry_fg, border_color):
+        widget_class = widget.winfo_class()
+        
+        if widget_class in ("Tk", "Toplevel"):
+            widget.configure(bg=bg_color)
+        elif widget_class == "Frame":
+            curr_bg = widget.cget("bg")
+            if curr_bg in ("#1d1d36", "#ffffff"):
+                widget.configure(bg=card_bg)
+            else:
+                widget.configure(bg=bg_color)
+        elif widget_class == "Label":
+            curr_bg = widget.cget("bg")
+            has_image = False
+            try:
+                if widget.cget("image"):
+                    has_image = True
+            except tk.TclError:
+                pass
+            
+            if has_image:
+                widget.configure(bg=card_bg)
+            else:
+                if curr_bg in ("#1d1d36", "#ffffff"):
+                    widget.configure(bg=card_bg, fg=fg_color)
+                elif curr_bg in ("#252547", "#ffffff") and ("haz clic" in str(widget.cget("text")).lower() or "click" in str(widget.cget("text")).lower() or "arrastra" in str(widget.cget("text")).lower() or "drag" in str(widget.cget("text")).lower()):
+                    widget.configure(bg=entry_bg, fg=muted_fg, highlightbackground=border_color)
+                elif curr_bg in ("#131326", "#f3f4f6"):
+                    widget.configure(bg=bg_color, fg=fg_color)
+                else:
+                    widget.configure(bg=card_bg, fg=fg_color)
+        elif widget_class == "Entry":
+            widget.configure(bg=entry_bg, fg=entry_fg, insertbackground=entry_fg,
+                             highlightbackground=border_color, highlightcolor=self.primary_color)
+        elif widget_class == "Checkbutton":
+            widget.configure(bg=card_bg, fg=fg_color, selectcolor=entry_bg,
+                             activebackground=card_bg, activeforeground=fg_color)
+        elif widget_class == "Canvas":
+            curr_bg = widget.cget("bg")
+            if curr_bg in ("#1d1d36", "#ffffff"):
+                widget.configure(bg=card_bg)
+            else:
+                widget.configure(bg=bg_color)
+                
+        for child in widget.winfo_children():
+            self.actualizar_colores_widgets(child, bg_color, card_bg, fg_color, muted_fg, entry_bg, entry_fg, border_color)
 
     # ==========================================
     # --- MAQUETADO PESTAÑA VENTAS ---
@@ -232,48 +755,53 @@ class VentasApp:
         form_card = ttk.Frame(left_panel, style="Card.TFrame", padding=15)
         form_card.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(form_card, text="Registrar Venta Manual", style="Section.TLabel").pack(anchor="w", pady=(0, 15))
+        self.lbl_manual_title = ttk.Label(form_card, text=self.tr("manual_sale_title"), style="Section.TLabel")
+        self.lbl_manual_title.pack(anchor="w", pady=(0, 15))
 
         # Campo: Fecha
-        ttk.Label(form_card, text="Fecha (Seleccionar):", style="Card.TLabel").pack(anchor="w", pady=(5, 2))
+        self.lbl_date_select = ttk.Label(form_card, text=self.tr("date_select_label"), style="Card.TLabel")
+        self.lbl_date_select.pack(anchor="w", pady=(5, 2))
         self.btn_fecha = ttk.Button(form_card, textvariable=self.fecha_var, style="Secondary.TButton", command=self.abrir_calendario_popup)
         self.btn_fecha.pack(fill=tk.X, pady=(0, 10))
 
         # Campo: Monto
-        ttk.Label(form_card, text="Monto de la Venta ($):", style="Card.TLabel").pack(anchor="w", pady=(5, 2))
-        self.entry_monto = tk.Entry(form_card, textvariable=self.monto_var, bg="#2d2d30", fg="#ffffff", 
+        self.lbl_amount = ttk.Label(form_card, text=self.tr("amount_label"), style="Card.TLabel")
+        self.lbl_amount.pack(anchor="w", pady=(5, 2))
+        self.entry_monto = tk.Entry(form_card, textvariable=self.monto_var, bg="#252547", fg="#ffffff", 
                                     insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                                    highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                                    highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         self.entry_monto.pack(fill=tk.X, pady=(0, 5), ipady=3)
         self.entry_monto.bind("<KeyRelease>", self.calcular_ganancia_auto)
 
         # Checkbox
-        cb_auto = tk.Checkbutton(form_card, text="Calcular ganancia automática (20%)", 
+        self.cb_auto_calc = tk.Checkbutton(form_card, text=self.tr("auto_calc_label"), 
                                   variable=self.auto_calcular, command=self.trigger_calculo_auto,
-                                  bg="#242427", fg="#e4e4e7", selectcolor="#2d2d30", 
-                                  activebackground="#242427", activeforeground="#ffffff")
-        cb_auto.pack(anchor="w", pady=(0, 10))
+                                  bg="#1d1d36", fg="#e4e4e7", selectcolor="#252547", 
+                                  activebackground="#1d1d36", activeforeground="#ffffff")
+        self.cb_auto_calc.pack(anchor="w", pady=(0, 10))
 
         # Campo: Ganancia
-        ttk.Label(form_card, text="Ganancia Generada ($):", style="Card.TLabel").pack(anchor="w", pady=(5, 2))
-        self.entry_ganancia = tk.Entry(form_card, textvariable=self.ganancia_var, bg="#2d2d30", fg="#ffffff", 
+        self.lbl_profit = ttk.Label(form_card, text=self.tr("profit_label"), style="Card.TLabel")
+        self.lbl_profit.pack(anchor="w", pady=(5, 2))
+        self.entry_ganancia = tk.Entry(form_card, textvariable=self.ganancia_var, bg="#252547", fg="#ffffff", 
                                        insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                                       highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                                       highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         self.entry_ganancia.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Campo: Descripción
-        ttk.Label(form_card, text="Descripción (Opcional):", style="Card.TLabel").pack(anchor="w", pady=(5, 2))
-        entry_desc = tk.Entry(form_card, textvariable=self.descripcion_var, bg="#2d2d30", fg="#ffffff", 
+        self.lbl_desc = ttk.Label(form_card, text=self.tr("desc_label"), style="Card.TLabel")
+        self.lbl_desc.pack(anchor="w", pady=(5, 2))
+        self.entry_desc = tk.Entry(form_card, textvariable=self.descripcion_var, bg="#252547", fg="#ffffff", 
                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                              highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
-        entry_desc.pack(fill=tk.X, pady=(0, 20), ipady=3)
+                              highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_desc.pack(fill=tk.X, pady=(0, 20), ipady=3)
 
         # Botones
-        btn_guardar = ttk.Button(form_card, text="Registrar Venta", style="Primary.TButton", command=self.guardar_venta)
-        btn_guardar.pack(fill=tk.X, ipady=5)
+        self.btn_save_sale = ttk.Button(form_card, text=self.tr("btn_save_sale"), style="Primary.TButton", command=self.guardar_venta)
+        self.btn_save_sale.pack(fill=tk.X, ipady=5)
 
-        btn_limpiar = ttk.Button(form_card, text="Limpiar Campos", style="Secondary.TButton", command=self.limpiar_formulario_ventas)
-        btn_limpiar.pack(fill=tk.X, pady=(10, 0), ipady=4)
+        self.btn_clear_fields = ttk.Button(form_card, text=self.tr("btn_clear_fields"), style="Secondary.TButton", command=self.limpiar_formulario_ventas)
+        self.btn_clear_fields.pack(fill=tk.X, pady=(10, 0), ipady=4)
 
         # --- PANEL DERECHO ---
         right_panel = ttk.Frame(container)
@@ -283,49 +811,95 @@ class VentasApp:
         filter_card = ttk.Frame(right_panel, style="Card.TFrame", padding=10)
         filter_card.pack(fill=tk.X, pady=(0, 15))
 
-        ttk.Label(filter_card, text="Mes de consulta:", style="Card.TLabel").pack(side=tk.LEFT, padx=(5, 5))
+        self.lbl_filter_month = ttk.Label(filter_card, text=self.tr("filter_month_label"), style="Card.TLabel")
+        self.lbl_filter_month.pack(side=tk.LEFT, padx=(5, 5))
         self.combo_mes = ttk.Combobox(filter_card, textvariable=self.mes_filtro_var, width=12, state="readonly")
         self.combo_mes.pack(side=tk.LEFT, padx=5)
         self.combo_mes.bind("<<ComboboxSelected>>", lambda e: self.actualizar_vista_ventas())
 
-        ttk.Label(filter_card, text="Año:", style="Card.TLabel").pack(side=tk.LEFT, padx=(15, 5))
+        self.lbl_filter_year = ttk.Label(filter_card, text=self.tr("filter_year_label"), style="Card.TLabel")
+        self.lbl_filter_year.pack(side=tk.LEFT, padx=(15, 5))
         self.combo_anio = ttk.Combobox(filter_card, textvariable=self.anio_filtro_var, width=8, state="readonly")
         self.combo_anio.pack(side=tk.LEFT, padx=5)
         self.combo_anio.bind("<<ComboboxSelected>>", lambda e: self.actualizar_vista_ventas())
+
+        # Checkbutton para filtrar por día
+        self.cb_filtrar_dia = tk.Checkbutton(filter_card, text=self.tr("filter_day_label"), 
+                                             variable=self.filtrar_dia_var, command=lambda: self.actualizar_vista_ventas(),
+                                             bg="#1d1d36", fg="#e4e4e7", selectcolor="#252547", 
+                                             activebackground="#1d1d36", activeforeground="#ffffff")
+        self.cb_filtrar_dia.pack(side=tk.LEFT, padx=(20, 5))
 
         # 2. Resumen KPIs
         kpi_container = ttk.Frame(right_panel)
         kpi_container.pack(fill=tk.X, pady=(0, 15))
 
-        self.card_ventas = ttk.Frame(kpi_container, style="Card.TFrame", padding=12)
-        self.card_ventas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
-        self.lbl_cant_ventas = ttk.Label(self.card_ventas, text="0", style="KpiNum.TLabel", foreground="#818cf8")
-        self.lbl_cant_ventas.pack(anchor="w")
-        ttk.Label(self.card_ventas, text="Ventas del Mes", style="KpiLabel.TLabel").pack(anchor="w")
+        self.card_ventas = ttk.Frame(kpi_container, style="Card.TFrame", width=185, height=85)
+        self.card_ventas.pack_propagate(False)
+        self.card_ventas.pack(side=tk.LEFT, padx=(0, 10))
+        # Tira de acento
+        accent_ventas = tk.Canvas(self.card_ventas, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_ventas.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_ventas.create_line(0, 0, 0, 1000, fill="#00f2fe", width=3)
+        
+        cv_content = ttk.Frame(self.card_ventas, style="Card.TFrame")
+        cv_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_cant_ventas = ttk.Label(cv_content, text="0", style="KpiNum.TLabel", foreground="#00f2fe")
+        self.lbl_cant_ventas.pack(anchor="center", pady=(15, 0))
+        self.lbl_cant_ventas_titulo = ttk.Label(cv_content, text=self.tr("kpi_sales_month"), style="KpiLabel.TLabel")
+        self.lbl_cant_ventas_titulo.pack(anchor="center")
 
-        self.card_facturado = ttk.Frame(kpi_container, style="Card.TFrame", padding=12)
-        self.card_facturado.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
-        self.lbl_total_facturado = ttk.Label(self.card_facturado, text="$0.00", style="KpiNum.TLabel", foreground="#34d399")
-        self.lbl_total_facturado.pack(anchor="w")
-        ttk.Label(self.card_facturado, text="Total Facturado", style="KpiLabel.TLabel").pack(anchor="w")
+        self.card_facturado = ttk.Frame(kpi_container, style="Card.TFrame", width=185, height=85)
+        self.card_facturado.pack_propagate(False)
+        self.card_facturado.pack(side=tk.LEFT, padx=(0, 10))
+        # Tira de acento
+        accent_fact = tk.Canvas(self.card_facturado, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_fact.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_fact.create_line(0, 0, 0, 1000, fill="#00e676", width=3)
+        
+        cf_content = ttk.Frame(self.card_facturado, style="Card.TFrame")
+        cf_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_total_facturado = ttk.Label(cf_content, text="$0.00", style="KpiNum.TLabel", foreground="#00e676")
+        self.lbl_total_facturado.pack(anchor="center", pady=(15, 0))
+        self.lbl_total_facturado_titulo = ttk.Label(cf_content, text=self.tr("kpi_billed"), style="KpiLabel.TLabel")
+        self.lbl_total_facturado_titulo.pack(anchor="center")
 
-        self.card_neto = ttk.Frame(kpi_container, style="Card.TFrame", padding=12)
-        self.card_neto.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
-        self.lbl_total_neto = ttk.Label(self.card_neto, text="$0.00", style="KpiNum.TLabel", foreground="#f59e0b")
-        self.lbl_total_neto.pack(anchor="w")
-        ttk.Label(self.card_neto, text="Total Neto (Total - 20%)", style="KpiLabel.TLabel").pack(anchor="w")
+        self.card_neto = ttk.Frame(kpi_container, style="Card.TFrame", width=185, height=85)
+        self.card_neto.pack_propagate(False)
+        self.card_neto.pack(side=tk.LEFT, padx=(0, 10))
+        # Tira de acento
+        accent_neto = tk.Canvas(self.card_neto, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_neto.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_neto.create_line(0, 0, 0, 1000, fill="#f59e0b", width=3)
+        
+        cn_content = ttk.Frame(self.card_neto, style="Card.TFrame")
+        cn_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_total_neto = ttk.Label(cn_content, text="$0.00", style="KpiNum.TLabel", foreground="#f59e0b")
+        self.lbl_total_neto.pack(anchor="center", pady=(15, 0))
+        self.lbl_total_neto_titulo = ttk.Label(cn_content, text=self.tr("kpi_net"), style="KpiLabel.TLabel")
+        self.lbl_total_neto_titulo.pack(anchor="center")
 
-        self.card_ganancia_20 = ttk.Frame(kpi_container, style="Card.TFrame", padding=12)
-        self.card_ganancia_20.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        self.lbl_ganancia_20 = ttk.Label(self.card_ganancia_20, text="$0.00", style="KpiNum.TLabel", foreground="#60a5fa")
-        self.lbl_ganancia_20.pack(anchor="w")
-        ttk.Label(self.card_ganancia_20, text="Ganancia Total (20%)", style="KpiLabel.TLabel").pack(anchor="w")
+        self.card_ganancia_20 = ttk.Frame(kpi_container, style="Card.TFrame", width=185, height=85)
+        self.card_ganancia_20.pack_propagate(False)
+        self.card_ganancia_20.pack(side=tk.LEFT)
+        # Tira de acento
+        accent_gan = tk.Canvas(self.card_ganancia_20, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_gan.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_gan.create_line(0, 0, 0, 1000, fill="#3b82f6", width=3)
+        
+        cg_content = ttk.Frame(self.card_ganancia_20, style="Card.TFrame")
+        cg_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_ganancia_20 = ttk.Label(cg_content, text="$0.00", style="KpiNum.TLabel", foreground="#3b82f6")
+        self.lbl_ganancia_20.pack(anchor="center", pady=(15, 0))
+        self.lbl_ganancia_20_titulo = ttk.Label(cg_content, text=self.tr("kpi_profit"), style="KpiLabel.TLabel")
+        self.lbl_ganancia_20_titulo.pack(anchor="center")
 
         # 3. Listado Treeview
         table_card = ttk.Frame(right_panel, style="Card.TFrame", padding=15)
         table_card.pack(fill=tk.BOTH, expand=True)
 
-        ttk.Label(table_card, text="Historial de Ventas Mensuales", style="Section.TLabel").pack(anchor="w", pady=(0, 10))
+        self.lbl_history_title = ttk.Label(table_card, text=self.tr("history_title"), style="Section.TLabel")
+        self.lbl_history_title.pack(anchor="w", pady=(0, 10))
 
         tree_frame = ttk.Frame(table_card)
         tree_frame.pack(fill=tk.BOTH, expand=True)
@@ -336,11 +910,11 @@ class VentasApp:
         columnas = ("id", "fecha", "monto", "ganancia", "descripcion")
         self.tabla = ttk.Treeview(tree_frame, columns=columnas, show="headings", yscrollcommand=scrollbar.set)
         
-        self.tabla.heading("id", text="ID")
-        self.tabla.heading("fecha", text="Fecha")
-        self.tabla.heading("monto", text="Monto ($)")
-        self.tabla.heading("ganancia", text="Ganancia ($)")
-        self.tabla.heading("descripcion", text="Descripción")
+        self.tabla.heading("id", text=self.tr("col_id"))
+        self.tabla.heading("fecha", text=self.tr("col_date"))
+        self.tabla.heading("monto", text=self.tr("col_amount"))
+        self.tabla.heading("ganancia", text=self.tr("col_profit"))
+        self.tabla.heading("descripcion", text=self.tr("col_desc"))
 
         self.tabla.column("id", width=50, minwidth=40, anchor="center")
         self.tabla.column("fecha", width=100, minwidth=90, anchor="center")
@@ -354,9 +928,39 @@ class VentasApp:
         table_actions = ttk.Frame(table_card, style="Card.TFrame")
         table_actions.pack(fill=tk.X, pady=(12, 0))
         
-        btn_eliminar = ttk.Button(table_actions, text="Eliminar Registro Seleccionado", 
+        self.btn_delete_sale = ttk.Button(table_actions, text=self.tr("btn_delete_sale"), 
                                   style="Danger.TButton", command=self.eliminar_venta_seleccionada)
-        btn_eliminar.pack(side=tk.RIGHT, ipady=3)
+        self.btn_delete_sale.pack(side=tk.RIGHT, ipady=3)
+
+    def reconstruir_ventas_tab_textos(self):
+        self.lbl_manual_title.configure(text=self.tr("manual_sale_title"))
+        self.lbl_date_select.configure(text=self.tr("date_select_label"))
+        self.lbl_amount.configure(text=self.tr("amount_label"))
+        self.cb_auto_calc.configure(text=self.tr("auto_calc_label"))
+        self.lbl_profit.configure(text=self.tr("profit_label"))
+        self.lbl_desc.configure(text=self.tr("desc_label"))
+        self.btn_save_sale.configure(text=self.tr("btn_save_sale"))
+        self.btn_clear_fields.configure(text=self.tr("btn_clear_fields"))
+        
+        self.lbl_filter_month.configure(text=self.tr("filter_month_label"))
+        self.lbl_filter_year.configure(text=self.tr("filter_year_label"))
+        self.cb_filtrar_dia.configure(text=self.tr("filter_day_label"))
+        
+        if self.filtrar_dia_var.get():
+            self.lbl_cant_ventas_titulo.configure(text=self.tr("kpi_sales_day"))
+        else:
+            self.lbl_cant_ventas_titulo.configure(text=self.tr("kpi_sales_month"))
+        self.lbl_total_facturado_titulo.configure(text=self.tr("kpi_billed"))
+        self.lbl_total_neto_titulo.configure(text=self.tr("kpi_net"))
+        self.lbl_ganancia_20_titulo.configure(text=self.tr("kpi_profit"))
+        
+        self.lbl_history_title.configure(text=self.tr("history_title"))
+        self.tabla.heading("id", text=self.tr("col_id"))
+        self.tabla.heading("fecha", text=self.tr("col_date"))
+        self.tabla.heading("monto", text=self.tr("col_amount"))
+        self.tabla.heading("ganancia", text=self.tr("col_profit"))
+        self.tabla.heading("descripcion", text=self.tr("col_desc"))
+        self.btn_delete_sale.configure(text=self.tr("btn_delete_sale"))
 
     # ==========================================
     # --- MAQUETADO PESTAÑA PRODUCTOS ---
@@ -369,13 +973,14 @@ class VentasApp:
         header_card = ttk.Frame(container, style="Card.TFrame", padding=12)
         header_card.pack(fill=tk.X, pady=(0, 15))
         
-        ttk.Label(header_card, text="Catálogo de Productos e Inventario", style="Section.TLabel").pack(side=tk.LEFT, anchor="center")
+        self.lbl_catalog_title = ttk.Label(header_card, text=self.tr("catalog_title"), style="Section.TLabel")
+        self.lbl_catalog_title.pack(side=tk.LEFT, anchor="center")
         
-        btn_nuevo_prod = ttk.Button(
-            header_card, text="+ Añadir Producto", style="Primary.TButton",
+        self.btn_add_product = ttk.Button(
+            header_card, text=self.tr("btn_add_product"), style="Primary.TButton",
             command=self.abrir_modal_nuevo_producto
         )
-        btn_nuevo_prod.pack(side=tk.RIGHT, anchor="center")
+        self.btn_add_product.pack(side=tk.RIGHT, anchor="center")
 
         # Contenedor Desplazable
         self.scroll_frame = ScrollableFrame(container)
@@ -386,9 +991,9 @@ class VentasApp:
     # ==========================================
     def abrir_modal_nuevo_producto(self):
         modal = tk.Toplevel(self.root)
-        modal.title("Añadir Nuevo Producto")
+        modal.title(self.tr("modal_new_title"))
         modal.geometry("400x530")
-        modal.configure(bg="#18181b")
+        modal.configure(bg="#131326")
         modal.resizable(False, False)
         modal.transient(self.root)
         modal.grab_set()
@@ -405,31 +1010,31 @@ class VentasApp:
         var_stock = tk.StringVar()
         var_img_path = tk.StringVar()
 
-        content_frame = tk.Frame(modal, bg="#242427", padx=20, pady=20)
+        content_frame = tk.Frame(modal, bg="#1d1d36", padx=20, pady=20)
         content_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
 
-        tk.Label(content_frame, text="Nuevo Producto", font=("Helvetica", 14, "bold"), 
-                 bg="#242427", fg="#ffffff").pack(anchor="w", pady=(0, 15))
+        tk.Label(content_frame, text=self.tr("modal_new_header"), font=("Helvetica", 14, "bold"), 
+                 bg="#1d1d36", fg="#ffffff").pack(anchor="w", pady=(0, 15))
 
         # Nombre
-        tk.Label(content_frame, text="Nombre del Producto:", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_nombre = tk.Entry(content_frame, textvariable=var_nombre, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_name"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_nombre = tk.Entry(content_frame, textvariable=var_nombre, bg="#252547", fg="#ffffff", 
                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                              highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                              highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_nombre.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Precio
-        tk.Label(content_frame, text="Precio de Venta ($):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_precio = tk.Entry(content_frame, textvariable=var_precio, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_price"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_precio = tk.Entry(content_frame, textvariable=var_precio, bg="#252547", fg="#ffffff", 
                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                              highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                              highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_precio.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Costo
-        tk.Label(content_frame, text="Costo de Adquisición / Producción ($):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_costo = tk.Entry(content_frame, textvariable=var_costo, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_cost"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_costo = tk.Entry(content_frame, textvariable=var_costo, bg="#252547", fg="#ffffff", 
                              insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                             highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                             highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_costo.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         def auto_calcular_costo(event=None):
@@ -445,20 +1050,20 @@ class VentasApp:
         ent_precio.bind("<KeyRelease>", auto_calcular_costo)
 
         # Stock
-        tk.Label(content_frame, text="Stock Inicial:", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_stock = tk.Entry(content_frame, textvariable=var_stock, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_stock_init"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_stock = tk.Entry(content_frame, textvariable=var_stock, bg="#252547", fg="#ffffff", 
                              insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                             highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                             highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_stock.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Explorador de Imagen y Drop Zone
-        tk.Label(content_frame, text="Imagen (PNG/JPG/JPEG):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
+        tk.Label(content_frame, text=self.tr("field_image"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
         
         drop_box = tk.Label(content_frame, 
-                            text="Arrastra una imagen (PNG, JPG, JPEG) aquí\no haz clic para buscar...", 
-                            bg="#2d2d30", fg="#a1a1aa", 
+                            text=self.tr("drag_drop"), 
+                            bg="#252547", fg="#a2a2d0", 
                             relief="solid", bd=1, 
-                            highlightthickness=1, highlightbackground="#3f3f46",
+                            highlightthickness=1, highlightbackground="#2d2d54",
                             font=("Helvetica", 9), 
                             pady=12, cursor="hand2")
         drop_box.pack(fill=tk.X, pady=(0, 20))
@@ -468,12 +1073,12 @@ class VentasApp:
             fname = os.path.basename(fpath)
             if len(fname) > 30:
                 fname = fname[:27] + "..."
-            drop_box.config(text=f"Imagen: {fname}\n(Arrastra otra o haz clic para cambiar)", fg="#34d399", bg="#202022")
+            drop_box.config(text=self.tr("drag_drop_selected", filename=fname), fg="#00e676", bg="#252547")
 
         def examinar_imagen():
             fpath = filedialog.askopenfilename(
                 parent=modal,
-                title="Seleccionar Imagen de Producto",
+                title=self.tr("field_image"),
                 filetypes=[("Imágenes", "*.png;*.jpg;*.jpeg"), ("PNG", "*.png"), ("JPG/JPEG", "*.jpg;*.jpeg")]
             )
             if fpath:
@@ -498,7 +1103,7 @@ class VentasApp:
             windnd.hook_dropfiles(modal, func=on_file_drop)
 
         # Footer con botones
-        footer = tk.Frame(content_frame, bg="#242427")
+        footer = tk.Frame(content_frame, bg="#1d1d36")
         footer.pack(fill=tk.X, side=tk.BOTTOM, pady=(15, 0))
 
         def guardar_desde_modal():
@@ -509,7 +1114,7 @@ class VentasApp:
             img_sel_path = var_img_path.get().strip()
 
             if not nombre:
-                messagebox.showerror("Error de Validación", "El nombre es obligatorio.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("name_req"), parent=modal)
                 return
 
             try:
@@ -517,7 +1122,7 @@ class VentasApp:
                 if precio <= 0:
                     raise ValueError()
             except ValueError:
-                messagebox.showerror("Error de Validación", "El precio de venta debe ser un número positivo.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("price_pos"), parent=modal)
                 return
 
             costo = 0.0
@@ -527,7 +1132,7 @@ class VentasApp:
                     if costo < 0:
                         raise ValueError()
                 except ValueError:
-                    messagebox.showerror("Error de Validación", "El costo debe ser un número positivo o cero.", parent=modal)
+                    messagebox.showerror(self.tr("validation_err"), self.tr("cost_pos"), parent=modal)
                     return
 
             try:
@@ -535,24 +1140,47 @@ class VentasApp:
                 if stock < 0:
                     raise ValueError()
             except ValueError:
-                messagebox.showerror("Error de Validación", "El stock debe ser un número entero positivo o cero.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("stock_pos"), parent=modal)
                 return
 
             imagen_final = self.guardar_imagen_local(img_sel_path)
 
             try:
                 database.registrar_producto(nombre, precio, costo, stock, imagen_final)
-                messagebox.showinfo("Éxito", f"Producto '{nombre}' añadido correctamente.", parent=modal)
+                messagebox.showinfo(self.tr("success"), self.tr("added_ok", nombre=nombre), parent=modal)
                 modal.destroy()
                 self.actualizar_vista_productos()
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo guardar el producto: {e}", parent=modal)
+                messagebox.showerror("Error", self.tr("save_err", e=e), parent=modal)
 
-        btn_cancelar = ttk.Button(footer, text="Cancelar", style="Secondary.TButton", command=modal.destroy)
+        btn_cancelar = ttk.Button(footer, text=self.tr("btn_cancel"), style="Secondary.TButton", command=modal.destroy)
         btn_cancelar.pack(side=tk.RIGHT, padx=5, ipady=3)
 
-        btn_guardar = ttk.Button(footer, text="Guardar Producto", style="Primary.TButton", command=guardar_desde_modal)
+        btn_guardar = ttk.Button(footer, text=self.tr("btn_save_prod"), style="Primary.TButton", command=guardar_desde_modal)
         btn_guardar.pack(side=tk.RIGHT, padx=5, ipady=3)
+
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+        else:
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
 
     # ==========================================
     # --- VENTANA MODAL PARA EDITAR PRODUCTO ---
@@ -560,15 +1188,15 @@ class VentasApp:
     def abrir_modal_editar_producto(self, id_producto):
         prod = database.obtener_producto_por_id(id_producto)
         if not prod:
-            messagebox.showerror("Error", "No se encontró el producto a editar.")
+            messagebox.showerror("Error", self.tr("edit_not_found"))
             return
 
         id_prod, nombre_act, precio_act, costo_act, stock_act, img_path_act = prod
 
         modal = tk.Toplevel(self.root)
-        modal.title("Editar Producto")
+        modal.title(self.tr("modal_edit_title"))
         modal.geometry("400x530")
-        modal.configure(bg="#18181b")
+        modal.configure(bg="#131326")
         modal.resizable(False, False)
         modal.transient(self.root)
         modal.grab_set()
@@ -585,31 +1213,31 @@ class VentasApp:
         var_stock = tk.StringVar(value=str(stock_act))
         var_img_path = tk.StringVar(value=img_path_act)
 
-        content_frame = tk.Frame(modal, bg="#242427", padx=20, pady=20)
+        content_frame = tk.Frame(modal, bg="#1d1d36", padx=20, pady=20)
         content_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
 
-        tk.Label(content_frame, text="Editar Producto", font=("Helvetica", 14, "bold"), 
-                 bg="#242427", fg="#ffffff").pack(anchor="w", pady=(0, 15))
+        tk.Label(content_frame, text=self.tr("modal_edit_header"), font=("Helvetica", 14, "bold"), 
+                 bg="#1d1d36", fg="#ffffff").pack(anchor="w", pady=(0, 15))
 
         # Nombre
-        tk.Label(content_frame, text="Nombre del Producto:", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_nombre = tk.Entry(content_frame, textvariable=var_nombre, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_name"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_nombre = tk.Entry(content_frame, textvariable=var_nombre, bg="#252547", fg="#ffffff", 
                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                              highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                              highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_nombre.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Precio
-        tk.Label(content_frame, text="Precio de Venta ($):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_precio = tk.Entry(content_frame, textvariable=var_precio, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_price"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_precio = tk.Entry(content_frame, textvariable=var_precio, bg="#252547", fg="#ffffff", 
                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                              highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                              highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_precio.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Costo
-        tk.Label(content_frame, text="Costo de Adquisición / Producción ($):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_costo = tk.Entry(content_frame, textvariable=var_costo, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_cost"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_costo = tk.Entry(content_frame, textvariable=var_costo, bg="#252547", fg="#ffffff", 
                              insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                             highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                             highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_costo.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         def auto_calcular_costo(event=None):
@@ -625,20 +1253,20 @@ class VentasApp:
         ent_precio.bind("<KeyRelease>", auto_calcular_costo)
 
         # Stock
-        tk.Label(content_frame, text="Stock Actual:", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
-        ent_stock = tk.Entry(content_frame, textvariable=var_stock, bg="#2d2d30", fg="#ffffff", 
+        tk.Label(content_frame, text=self.tr("field_stock_curr"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
+        ent_stock = tk.Entry(content_frame, textvariable=var_stock, bg="#252547", fg="#ffffff", 
                              insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
-                             highlightthickness=1, highlightbackground="#3f3f46", highlightcolor="#6366f1")
+                             highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
         ent_stock.pack(fill=tk.X, pady=(0, 10), ipady=3)
 
         # Explorador de Imagen y Drop Zone
-        tk.Label(content_frame, text="Imagen (PNG/JPG/JPEG):", bg="#242427", fg="#e4e4e7").pack(anchor="w", pady=(5, 2))
+        tk.Label(content_frame, text=self.tr("field_image"), bg="#1d1d36", fg="#a2a2d0").pack(anchor="w", pady=(5, 2))
         
         drop_box = tk.Label(content_frame, 
-                            text="Arrastra una imagen (PNG, JPG, JPEG) aquí\no haz clic para buscar...", 
-                            bg="#2d2d30", fg="#a1a1aa", 
+                            text=self.tr("drag_drop"), 
+                            bg="#252547", fg="#a2a2d0", 
                             relief="solid", bd=1, 
-                            highlightthickness=1, highlightbackground="#3f3f46",
+                            highlightthickness=1, highlightbackground="#2d2d54",
                             font=("Helvetica", 9), 
                             pady=12, cursor="hand2")
         drop_box.pack(fill=tk.X, pady=(0, 20))
@@ -648,12 +1276,12 @@ class VentasApp:
             fname = os.path.basename(fpath)
             if len(fname) > 30:
                 fname = fname[:27] + "..."
-            drop_box.config(text=f"Imagen: {fname}\n(Arrastra otra o haz clic para cambiar)", fg="#34d399", bg="#202022")
+            drop_box.config(text=self.tr("drag_drop_selected", filename=fname), fg="#00e676", bg="#252547")
 
         def examinar_imagen():
             fpath = filedialog.askopenfilename(
                 parent=modal,
-                title="Seleccionar Imagen de Producto",
+                title=self.tr("field_image"),
                 filetypes=[("Imágenes", "*.png;*.jpg;*.jpeg"), ("PNG", "*.png"), ("JPG/JPEG", "*.jpg;*.jpeg")]
             )
             if fpath:
@@ -682,7 +1310,7 @@ class VentasApp:
             windnd.hook_dropfiles(modal, func=on_file_drop)
 
         # Footer con botones
-        footer = tk.Frame(content_frame, bg="#242427")
+        footer = tk.Frame(content_frame, bg="#1d1d36")
         footer.pack(fill=tk.X, side=tk.BOTTOM, pady=(15, 0))
 
         def guardar_desde_modal():
@@ -693,7 +1321,7 @@ class VentasApp:
             img_sel_path = var_img_path.get().strip()
 
             if not nombre:
-                messagebox.showerror("Error de Validación", "El nombre es obligatorio.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("name_req"), parent=modal)
                 return
 
             try:
@@ -701,7 +1329,7 @@ class VentasApp:
                 if precio <= 0:
                     raise ValueError()
             except ValueError:
-                messagebox.showerror("Error de Validación", "El precio de venta debe ser un número positivo.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("price_pos"), parent=modal)
                 return
 
             costo = 0.0
@@ -711,7 +1339,7 @@ class VentasApp:
                     if costo < 0:
                         raise ValueError()
                 except ValueError:
-                    messagebox.showerror("Error de Validación", "El costo debe ser un número positivo o cero.", parent=modal)
+                    messagebox.showerror(self.tr("validation_err"), self.tr("cost_pos"), parent=modal)
                     return
 
             try:
@@ -719,7 +1347,7 @@ class VentasApp:
                 if stock < 0:
                     raise ValueError()
             except ValueError:
-                messagebox.showerror("Error de Validación", "El stock debe ser un número entero positivo o cero.", parent=modal)
+                messagebox.showerror(self.tr("validation_err"), self.tr("stock_pos"), parent=modal)
                 return
 
             # Si cambió de imagen o es una ruta externa, copiarla
@@ -730,17 +1358,40 @@ class VentasApp:
 
             try:
                 database.actualizar_producto(id_producto, nombre, precio, costo, stock, imagen_final)
-                messagebox.showinfo("Éxito", f"Producto '{nombre}' actualizado correctamente.", parent=modal)
+                messagebox.showinfo(self.tr("success"), self.tr("updated_ok", nombre=nombre), parent=modal)
                 modal.destroy()
                 self.actualizar_vista_productos()
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo guardar el producto: {e}", parent=modal)
+                messagebox.showerror("Error", self.tr("save_err", e=e), parent=modal)
 
-        btn_cancelar = ttk.Button(footer, text="Cancelar", style="Secondary.TButton", command=modal.destroy)
+        btn_cancelar = ttk.Button(footer, text=self.tr("btn_cancel"), style="Secondary.TButton", command=modal.destroy)
         btn_cancelar.pack(side=tk.RIGHT, padx=5, ipady=3)
 
-        btn_guardar = ttk.Button(footer, text="Guardar Cambios", style="Primary.TButton", command=guardar_desde_modal)
+        btn_guardar = ttk.Button(footer, text=self.tr("btn_save_changes"), style="Primary.TButton", command=guardar_desde_modal)
         btn_guardar.pack(side=tk.RIGHT, padx=5, ipady=3)
+
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+        else:
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
 
 
     # ==========================================
@@ -783,7 +1434,7 @@ class VentasApp:
 
     def crear_canvas_placeholder(self, parent):
         """Dibuja un Canvas de marcador de posición para productos sin imagen."""
-        canvas_img = tk.Canvas(parent, width=64, height=64, bg="#2d2d30", bd=0, highlightthickness=0)
+        canvas_img = tk.Canvas(parent, width=64, height=64, bg="#252547", bd=0, highlightthickness=0)
         canvas_img.pack(side=tk.LEFT, padx=(5, 15))
         # Dibujar un icono de caja/paquete estilizado en gris
         canvas_img.create_rectangle(18, 18, 46, 46, outline="#71717a", width=2)
@@ -802,7 +1453,7 @@ class VentasApp:
         productos = database.obtener_productos()
 
         if not productos:
-            lbl_vacio = ttk.Label(container, text="No hay productos registrados. Presiona '+ Añadir Producto'.", 
+            lbl_vacio = ttk.Label(container, text=self.tr("no_products"), 
                                   font=("Helvetica", 11, "italic"), foreground="#a1a1aa")
             lbl_vacio.pack(pady=40)
             return
@@ -813,11 +1464,16 @@ class VentasApp:
             card = ttk.Frame(container, style="Card.TFrame", padding=10)
             card.pack(fill=tk.X, pady=(0, 10))
 
+            # Tira de acento en el lateral izquierdo
+            accent = tk.Canvas(card, width=4, bg=self.get_card_bg(), highlightthickness=0)
+            accent.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
+            accent.create_line(0, 0, 0, 1000, fill="#00f2fe", width=4)
+
             # Columna 1: Imagen o Canvas Placeholder
             if img_path:
                 img_thumb = self.cargar_imagen_thumbnail(img_path)
                 if img_thumb:
-                    lbl_img = tk.Label(card, image=img_thumb, bg="#242427")
+                    lbl_img = tk.Label(card, image=img_thumb, bg=self.get_card_bg())
                     lbl_img.pack(side=tk.LEFT, padx=(5, 15))
                 else:
                     self.crear_canvas_placeholder(card)
@@ -831,18 +1487,18 @@ class VentasApp:
             lbl_nombre = ttk.Label(details_frame, text=nombre, font=("Helvetica", 11, "bold"), style="Card.TLabel")
             lbl_nombre.pack(anchor="w", pady=(0, 2))
 
-            lbl_precios = ttk.Label(details_frame, text=f"Precio: ${precio:,.2f}  |  Costo: ${costo:,.2f}", 
-                                    style="Card.TLabel", foreground="#a1a1aa", font=("Helvetica", 9))
+            lbl_precios = ttk.Label(details_frame, text=self.tr("prod_price_cost", precio=precio, costo=costo), 
+                                    style="Card.TLabel", foreground="#a2a2d0", font=("Helvetica", 9))
             lbl_precios.pack(anchor="w", pady=(0, 4))
 
             if stock == 0:
-                stock_color = "#ef4444"
+                stock_color = "#ff3366"
             elif stock < 5:
                 stock_color = "#f59e0b"
             else:
-                stock_color = "#10b981"
+                stock_color = "#00e676"
 
-            lbl_stock = tk.Label(details_frame, text=f"Stock: {stock} unidades", bg="#242427", fg=stock_color, 
+            lbl_stock = tk.Label(details_frame, text=self.tr("prod_stock", stock=stock), bg=self.get_card_bg(), fg=stock_color, 
                                  font=("Helvetica", 9, "bold"))
             lbl_stock.pack(anchor="w")
 
@@ -868,21 +1524,21 @@ class VentasApp:
 
             # Botón Vender
             btn_vender = ttk.Button(
-                controls_frame, text="Vender (1 ud)", style="Primary.TButton",
+                controls_frame, text=self.tr("btn_sell"), style="Primary.TButton",
                 command=lambda id_=id_prod, st_=stock, n_=nombre, p_=precio, c_=costo: self.vender_producto(id_, st_, n_, p_, c_)
             )
             btn_vender.pack(side=tk.LEFT, padx=(0, 15), ipady=3)
 
             # Botón Editar
             btn_editar = ttk.Button(
-                controls_frame, text="Editar", style="Secondary.TButton",
+                controls_frame, text=self.tr("btn_edit"), style="Secondary.TButton",
                 command=lambda id_=id_prod: self.abrir_modal_editar_producto(id_)
             )
             btn_editar.pack(side=tk.LEFT, padx=(0, 15), ipady=3)
 
             # Botón Eliminar
             btn_borrar = ttk.Button(
-                controls_frame, text="Eliminar", style="Danger.TButton",
+                controls_frame, text=self.tr("btn_delete"), style="Danger.TButton",
                 command=lambda id_=id_prod, n_=nombre: self.eliminar_producto(id_, n_)
             )
             btn_borrar.pack(side=tk.RIGHT, ipady=3)
@@ -894,11 +1550,11 @@ class VentasApp:
             database.actualizar_stock(id_producto, nuevo_stock)
             self.actualizar_vista_productos()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo actualizar el stock: {e}")
+            messagebox.showerror("Error", self.tr("stock_update_err", e=e))
 
     def vender_producto(self, id_producto, stock_actual, nombre, precio, costo):
         if stock_actual <= 0:
-            messagebox.showwarning("Stock Agotado", f"No hay stock suficiente para vender '{nombre}'.")
+            messagebox.showwarning(self.tr("stock_out_title"), self.tr("stock_out_desc", nombre=nombre))
             return
 
         try:
@@ -906,49 +1562,66 @@ class VentasApp:
             
             fecha_hoy = datetime.date.today().strftime("%Y-%m-%d")
             ganancia = precio - costo
-            descripcion = f"Venta: {nombre}"
+            descripcion = f"Venta: {nombre}" if self.current_lang == "es" else f"Sale: {nombre}"
             database.registrar_venta(fecha_hoy, precio, ganancia, descripcion)
 
             self.actualizar_vista_productos()
             self.actualizar_vista_ventas()
             
-            messagebox.showinfo("Venta Exitosa", f"Se ha vendido 1 unidad de '{nombre}' por ${precio:,.2f}.\nLa venta se registró en el historial.")
+            messagebox.showinfo(self.tr("sell_success_title"), self.tr("sell_success_desc", nombre=nombre, precio=precio))
         except Exception as e:
-            messagebox.showerror("Error", f"Ocurrió un error al procesar la venta: {e}")
+            messagebox.showerror("Error", self.tr("sell_err", e=e))
 
     def eliminar_producto(self, id_producto, nombre):
         confirmar = messagebox.askyesno(
-            "Confirmar Eliminación", 
-            f"¿Está seguro de que desea eliminar el producto '{nombre}'?\nEsta acción es irreversible."
+            self.tr("confirm_delete_title"), 
+            self.tr("confirm_delete_desc", nombre=nombre)
         )
         if confirmar:
             try:
                 database.eliminar_producto(id_producto)
                 self.actualizar_vista_productos()
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo eliminar el producto: {e}")
+                messagebox.showerror("Error", self.tr("save_err", e=e))
 
     # ==========================================
     # --- LOGICA Y ACCIONES DE VENTAS ---
     # ==========================================
     def inicializar_filtros_ventas(self):
+        months_list = MONTHS_EN if self.current_lang == "en" else MONTHS_ES
         meses = [
-            ("01", "Enero"), ("02", "Febrero"), ("03", "Marzo"), ("04", "Abril"),
-            ("05", "Mayo"), ("06", "Junio"), ("07", "Julio"), ("08", "Agosto"),
-            ("09", "Septiembre"), ("10", "Octubre"), ("11", "Noviembre"), ("12", "Diciembre")
+            ("01", months_list[0]), ("02", months_list[1]), ("03", months_list[2]), ("04", months_list[3]),
+            ("05", months_list[4]), ("06", months_list[5]), ("07", months_list[6]), ("08", months_list[7]),
+            ("09", months_list[8]), ("10", months_list[9]), ("11", months_list[10]), ("12", months_list[11])
         ]
         
         self.meses_nombres = {m[1]: m[0] for m in meses}
+        
+        # Guardar seleccion previa
+        prev_mes = self.mes_filtro_var.get()
+        
         self.combo_mes["values"] = [m[1] for m in meses]
         
-        mes_actual_num = datetime.date.today().strftime("%m")
-        mes_actual_nombre = [m[1] for m in meses if m[0] == mes_actual_num][0]
-        self.combo_mes.set(mes_actual_nombre)
+        # Restaurar seleccion si es posible
+        if prev_mes:
+            old_list = MONTHS_ES if self.current_lang == "en" else MONTHS_EN
+            try:
+                idx = old_list.index(prev_mes)
+                self.combo_mes.set(months_list[idx])
+            except ValueError:
+                mes_actual_num = datetime.date.today().strftime("%m")
+                mes_actual_nombre = [m[1] for m in meses if m[0] == mes_actual_num][0]
+                self.combo_mes.set(mes_actual_nombre)
+        else:
+            mes_actual_num = datetime.date.today().strftime("%m")
+            mes_actual_nombre = [m[1] for m in meses if m[0] == mes_actual_num][0]
+            self.combo_mes.set(mes_actual_nombre)
 
         anio_actual = datetime.date.today().year
         anios = [str(a) for a in range(anio_actual - 3, anio_actual + 4)]
         self.combo_anio["values"] = anios
-        self.combo_anio.set(str(anio_actual))
+        if not self.anio_filtro_var.get():
+            self.combo_anio.set(str(anio_actual))
 
     def calcular_ganancia_auto(self, event=None):
         if self.auto_calcular.get():
@@ -982,7 +1655,7 @@ class VentasApp:
         try:
             datetime.datetime.strptime(fecha, "%Y-%m-%d")
         except ValueError:
-            messagebox.showerror("Error", "La fecha debe estar en formato AAAA-MM-DD.")
+            messagebox.showerror("Error", self.tr("date_format_err"))
             return
 
         try:
@@ -990,7 +1663,7 @@ class VentasApp:
             if monto <= 0:
                 raise ValueError()
         except ValueError:
-            messagebox.showerror("Error", "El monto debe ser un número positivo.")
+            messagebox.showerror("Error", self.tr("amount_pos_err"))
             return
 
         try:
@@ -998,16 +1671,16 @@ class VentasApp:
             if ganancia < 0:
                 raise ValueError()
         except ValueError:
-            messagebox.showerror("Error", "La ganancia debe ser un número positivo o cero.")
+            messagebox.showerror("Error", self.tr("profit_pos_err"))
             return
 
         try:
             database.registrar_venta(fecha, monto, ganancia, descripcion)
-            messagebox.showinfo("Éxito", "La venta se ha registrado manualmente.")
+            messagebox.showinfo(self.tr("success"), self.tr("manual_sale_success"))
             self.limpiar_formulario_ventas()
             self.actualizar_vista_ventas()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo guardar la venta: {e}")
+            messagebox.showerror("Error", self.tr("save_err", e=e))
 
     def actualizar_vista_ventas(self):
         mes_nombre = self.combo_mes.get()
@@ -1017,7 +1690,16 @@ class VentasApp:
         if not mes_num or not anio:
             return
 
-        cantidad, monto_total, ganancia_total = database.obtener_resumen_mensual(mes_num, anio)
+        if self.filtrar_dia_var.get():
+            fecha_sel = self.fecha_var.get()
+            ventas = database.obtener_ventas_del_dia(fecha_sel)
+            cantidad = len(ventas)
+            monto_total = sum(v[2] for v in ventas)
+            self.lbl_cant_ventas_titulo.config(text=self.tr("kpi_sales_day"))
+        else:
+            cantidad, monto_total, _ = database.obtener_resumen_mensual(mes_num, anio)
+            ventas = database.obtener_ventas_del_mes(mes_num, anio)
+            self.lbl_cant_ventas_titulo.config(text=self.tr("kpi_sales_month"))
         
         # Calcular valores requeridos con el 20%
         total_neto = monto_total * 0.80
@@ -1031,7 +1713,6 @@ class VentasApp:
         for item in self.tabla.get_children():
             self.tabla.delete(item)
 
-        ventas = database.obtener_ventas_del_mes(mes_num, anio)
         for v in ventas:
             monto_fmt = f"${v[2]:,.2f}"
             ganancia_fmt = f"${v[3]:,.2f}"
@@ -1040,11 +1721,11 @@ class VentasApp:
     def eliminar_venta_seleccionada(self):
         seleccion = self.tabla.selection()
         if not seleccion:
-            messagebox.showwarning("Atención", "Seleccione un registro de venta en la tabla para eliminar.")
+            messagebox.showwarning(self.tr("attention"), self.tr("delete_sale_select_err"))
             return
 
-        confirmar = messagebox.askyesno("Confirmar", 
-                                        "¿Desea eliminar la venta seleccionada?\nEsta acción no se puede deshacer.")
+        confirmar = messagebox.askyesno(self.tr("delete_sale_confirm_title"), 
+                                        self.tr("delete_sale_confirm_desc"))
         if confirmar:
             try:
                 for item in seleccion:
@@ -1052,16 +1733,16 @@ class VentasApp:
                     id_venta = valores[0]
                     database.eliminar_venta(id_venta)
                 
-                messagebox.showinfo("Éxito", "Venta eliminada correctamente.")
+                messagebox.showinfo(self.tr("success"), self.tr("delete_sale_success"))
                 self.actualizar_vista_ventas()
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo eliminar el registro: {e}")
+                messagebox.showerror("Error", self.tr("delete_sale_err", e=e))
 
     def abrir_calendario_popup(self):
         modal = tk.Toplevel(self.root)
-        modal.title("Seleccionar Fecha")
+        modal.title(self.tr("cal_modal_title"))
         modal.geometry("300x350")
-        modal.configure(bg="#18181b")
+        modal.configure(bg="#131326")
         modal.resizable(False, False)
         modal.transient(self.root)
         modal.grab_set()
@@ -1081,38 +1762,92 @@ class VentasApp:
         except ValueError:
             dia, mes, anio = None, None, None
 
+        if self.current_theme == "light":
+            cal_bg = '#0284c7'
+            cal_fg = '#ffffff'
+            headers_bg = '#e5e7eb'
+            headers_fg = '#4b5563'
+            select_bg = '#0284c7'
+            select_fg = '#ffffff'
+            normal_bg = '#ffffff'
+            normal_fg = '#1f2937'
+            weekend_bg = '#f3f4f6'
+            weekend_fg = '#4b5563'
+            other_bg = '#f3f4f6'
+            other_fg = '#d1d5db'
+            app_bg = '#f3f4f6'
+        else:
+            cal_bg = '#00f2fe'
+            cal_fg = '#131326'
+            headers_bg = '#252547'
+            headers_fg = '#ffffff'
+            select_bg = '#3b82f6'
+            select_fg = '#ffffff'
+            normal_bg = '#1d1d36'
+            normal_fg = '#ffffff'
+            weekend_bg = '#1d1d36'
+            weekend_fg = '#a2a2d0'
+            other_bg = '#1d1d36'
+            other_fg = '#2d2d54'
+            app_bg = '#131326'
+
         cal = Calendar(modal, 
                        selectmode='day',
                        year=anio,
                        month=mes,
                        day=dia,
-                       background='#6366f1',
-                       foreground='#ffffff', 
-                       headersbackground='#242427',
-                       headersforeground='#ffffff',
-                       selectbackground='#4f46e5',
-                       selectforeground='#ffffff',
-                       normalbackground='#18181b',
-                       normalforeground='#ffffff',
-                       weekendbackground='#18181b',
-                       weekendforeground='#a1a1aa',
-                       othermonthbackground='#18181b',
-                       othermonthforeground='#3f3f46',
-                       date_pattern='yyyy-mm-dd')
+                       background=cal_bg,
+                       foreground=cal_fg, 
+                       headersbackground=headers_bg,
+                       headersforeground=headers_fg,
+                       selectbackground=select_bg,
+                       selectforeground=select_fg,
+                       normalbackground=normal_bg,
+                       normalforeground=normal_fg,
+                       weekendbackground=weekend_bg,
+                       weekendforeground=weekend_fg,
+                       othermonthbackground=other_bg,
+                       othermonthforeground=other_fg,
+                       date_pattern='yyyy-mm-dd',
+                       showweeknumbers=False)
         cal.pack(pady=15, padx=15, fill=tk.BOTH, expand=True)
 
-        footer = tk.Frame(modal, bg="#18181b")
+        footer = tk.Frame(modal, bg=app_bg)
         footer.pack(fill=tk.X, side=tk.BOTTOM, pady=(0, 15), padx=15)
 
         def confirmar():
             self.fecha_var.set(cal.get_date())
             modal.destroy()
+            self.actualizar_vista_ventas()
 
-        btn_cancelar = ttk.Button(footer, text="Cancelar", style="Secondary.TButton", command=modal.destroy)
+        btn_cancelar = ttk.Button(footer, text=self.tr("btn_cancel"), style="Secondary.TButton", command=modal.destroy)
         btn_cancelar.pack(side=tk.RIGHT, padx=5)
 
-        btn_aceptar = ttk.Button(footer, text="Aceptar", style="Primary.TButton", command=confirmar)
+        btn_aceptar = ttk.Button(footer, text=self.tr("btn_accept"), style="Primary.TButton", command=confirmar)
         btn_aceptar.pack(side=tk.RIGHT, padx=5)
+
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+        else:
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
 
 
 if __name__ == "__main__":
