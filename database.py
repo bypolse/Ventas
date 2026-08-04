@@ -1,8 +1,15 @@
 import sqlite3
 import os
+import sys
 import hashlib
 
-DB_NAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ventas.db")
+def get_app_dir():
+    """Retorna la ruta del directorio base de la aplicación (funciona en script y ejecutable PyInstaller)."""
+    if getattr(sys, 'frozen', False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.abspath(__file__))
+
+DB_NAME = os.path.join(get_app_dir(), "ventas.db")
 
 def obtener_conexion():
     """Retorna una conexión a la base de datos SQLite."""

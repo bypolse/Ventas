@@ -19,17 +19,17 @@ except ImportError:
 import database
 
 # Configurar ruta de búsqueda de módulos por seguridad
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(database.get_app_dir())
 
 # Inicializar la base de datos
 database.inicializar_db()
 
 # Crear directorio de imágenes si no existe
-IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes_productos")
+IMG_DIR = os.path.join(database.get_app_dir(), "imagenes_productos")
 os.makedirs(IMG_DIR, exist_ok=True)
 
 # Archivo de persistencia de sesión
-SESSION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "session.json")
+SESSION_FILE = os.path.join(database.get_app_dir(), "session.json")
 
 # --- SISTEMA DE TRADUCCIÓN ---
 MONTHS_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
