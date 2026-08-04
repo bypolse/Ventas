@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox, filedialog
 import datetime
 import os
 import sys
+import json
 import shutil
 import time
 from PIL import Image, ImageTk
@@ -26,6 +27,9 @@ database.inicializar_db()
 # Crear directorio de imágenes si no existe
 IMG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "imagenes_productos")
 os.makedirs(IMG_DIR, exist_ok=True)
+
+# Archivo de persistencia de sesión
+SESSION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "session.json")
 
 # --- SISTEMA DE TRADUCCIÓN ---
 MONTHS_ES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
@@ -123,7 +127,93 @@ TRANSLATIONS = {
         "btn_espanol": "Español",
         "btn_ingles": "Inglés",
         "btn_modo_claro": "Modo Claro",
-        "btn_modo_oscuro": "Modo Oscuro"
+        "btn_modo_oscuro": "Modo Oscuro",
+        "login_title": "Inicio de Sesión",
+        "login_user": "Usuario:",
+        "login_pass": "Contraseña:",
+        "btn_login": "Iniciar Sesión",
+        "btn_register": "Registrarse",
+        "btn_logout": "Cerrar Sesión",
+        "login_err": "Usuario o contraseña incorrectos.",
+        "keep_session": "Mantener sesión iniciada en este dispositivo",
+        "tab_top_ventas": " Top Ventas ",
+        "top_ventas_title": "Ranking de Productos Más Vendidos",
+        "col_rank": "Puesto",
+        "col_prod_name": "Producto",
+        "col_qty_sold": "Cantidad Vendida",
+        "col_revenue": "Total Recaudado ($)",
+        "col_profit_earned": "Ganancia Total ($)",
+        "kpi_star_product": "Producto Estrella",
+        "kpi_total_sold": "Total Unidades Vendidas",
+        "tab_pagos": " Pagos ",
+        "pagos_header": "Registro de Pagos Enviados",
+        "btn_new_pago": "+ Nuevo Pago",
+        "pago_box_title": "Detalles del Pago",
+        "field_pago_title": "Nombre / Referencia:",
+        "field_pago_date": "Fecha del Pago:",
+        "field_pago_amount": "Monto Total ($):",
+        "field_pago_details": "Montos y Conceptos del Pago:",
+        "btn_save_pago": "Guardar Pago",
+        "btn_delete_pago": "Eliminar Pago",
+        "pago_save_success": "Pago guardado correctamente.",
+        "pago_delete_confirm": "¿Estás seguro de que deseas eliminar este pago?",
+        "btn_open_pago": "Abrir",
+        "btn_add_amount": "Agregar Monto",
+        "btn_update_amount": "Guardar Cambios",
+        "label_payment_name": "Nombre del Pago:",
+        "label_amount_val": "Monto ($):",
+        "label_concept": "Concepto / Producto:",
+        "col_concept": "Concepto",
+        "col_amount": "Monto",
+        "btn_save_payment_record": "Guardar pago",
+        "label_20_percent": "20% del Monto ($):",
+        "payment_name_required": "Por favor ingresa un nombre para el pago.",
+        "amount_invalid": "Por favor ingresa un monto válido mayor o igual a cero.",
+        "concept_required": "Por favor ingresa un concepto o producto.",
+        "btn_delete_amount": "Eliminar",
+        "btn_edit_amount": "Editar",
+        "register_title": "Registro de Usuario",
+        "register_success": "Usuario registrado con éxito.",
+        "register_err": "El usuario ya existe.",
+        "register_empty": "Usuario y contraseña no pueden estar vacíos.",
+        "confirm_pass": "Confirmar Contraseña:",
+        "pass_mismatch": "Las contraseñas no coinciden.",
+        "tab_perfil": " Perfil ",
+        "profile_header": "Perfil de Usuario",
+        "profile_email": "Correo Electrónico:",
+        "profile_pic": "Foto de Perfil:",
+        "profile_save_success": "Perfil actualizado con éxito.",
+        "profile_save_err": "No se pudo actualizar el perfil. Compruebe si el nombre de usuario ya existe.",
+        "field_current_pass": "Contraseña Actual (requerida para cambiar la contraseña):",
+        "field_new_pass": "Nueva Contraseña:",
+        "field_confirm_new_pass": "Confirmar Nueva Contraseña:",
+        "current_pass_err": "La contraseña actual es incorrecta.",
+        "email_invalid_err": "El correo electrónico no es válido.",
+        "pass_required_err": "Debe ingresar su contraseña actual para cambiarla.",
+        "btn_save_profile": "Guardar Cambios",
+        "tab_registro": " Registrar Usuario ",
+        "btn_add": "Agregar",
+        "btn_confirm": "Confirmar",
+        "change_avatar_title": "Cambiar Foto de Perfil",
+        "current_avatar": "Foto Actual:",
+        "new_avatar": "Seleccionar Nueva Foto:",
+        "field_role": "Rol:",
+        "role_creator": "Creador",
+        "role_employee": "Empleado",
+        "tab_equipo": " Equipo ",
+        "exact_verification": "Verificado el:",
+        "registered_time": "Registrado hace:",
+        "member_role": "Rol:",
+        "team_header": "Miembros del Equipo",
+        "exact_date": "Fecha de Registro:",
+        "last_connection": "Última conexión:",
+        "btn_delete": "Eliminar",
+        "delete_confirm_title": "Eliminar Cuenta",
+        "delete_confirm_msg": "¿Estás seguro de que deseas eliminar la cuenta de {usuario}?",
+        "delete_self_err": "No puedes eliminar tu propia cuenta.",
+        "delete_success": "La cuenta ha sido eliminada con éxito.",
+        "delete_err": "Error al eliminar la cuenta.",
+        "active_status": "Activo"
     },
     "en": {
         "title": "Sales & Inventory Manager",
@@ -216,7 +306,93 @@ TRANSLATIONS = {
         "btn_espanol": "Spanish",
         "btn_ingles": "English",
         "btn_modo_claro": "Light Mode",
-        "btn_modo_oscuro": "Dark Mode"
+        "btn_modo_oscuro": "Dark Mode",
+        "login_title": "User Login",
+        "login_user": "Username:",
+        "login_pass": "Password:",
+        "btn_login": "Log In",
+        "btn_register": "Register",
+        "btn_logout": "Log Out",
+        "login_err": "Incorrect username or password.",
+        "keep_session": "Keep session active on this device",
+        "tab_top_ventas": " Top Sales ",
+        "top_ventas_title": "Best-Selling Products Ranking",
+        "col_rank": "Rank",
+        "col_prod_name": "Product",
+        "col_qty_sold": "Quantity Sold",
+        "col_revenue": "Total Revenue ($)",
+        "col_profit_earned": "Total Profit ($)",
+        "kpi_star_product": "Star Product",
+        "kpi_total_sold": "Total Units Sold",
+        "tab_pagos": " Payments ",
+        "pagos_header": "Sent Payments Record",
+        "btn_new_pago": "+ New Payment",
+        "pago_box_title": "Payment Details",
+        "field_pago_title": "Name / Reference:",
+        "field_pago_date": "Payment Date:",
+        "field_pago_amount": "Total Amount ($):",
+        "field_pago_details": "Payment Amounts & Concepts:",
+        "btn_save_pago": "Save Payment",
+        "btn_delete_pago": "Delete Payment",
+        "pago_save_success": "Payment saved successfully.",
+        "pago_delete_confirm": "Are you sure you want to delete this payment?",
+        "btn_open_pago": "Open",
+        "btn_add_amount": "Add Amount",
+        "btn_update_amount": "Save Changes",
+        "label_payment_name": "Payment Name:",
+        "label_amount_val": "Amount ($):",
+        "label_concept": "Concept / Product:",
+        "col_concept": "Concept",
+        "col_amount": "Amount",
+        "btn_save_payment_record": "Save payment",
+        "label_20_percent": "20% of Amount ($):",
+        "payment_name_required": "Please enter a name for the payment.",
+        "amount_invalid": "Please enter a valid amount greater than or equal to zero.",
+        "concept_required": "Please enter a concept or product.",
+        "btn_delete_amount": "Delete",
+        "btn_edit_amount": "Edit",
+        "register_title": "User Registration",
+        "register_success": "User registered successfully.",
+        "register_err": "Username already exists.",
+        "register_empty": "Username and password cannot be empty.",
+        "confirm_pass": "Confirm Password:",
+        "pass_mismatch": "Passwords do not match.",
+        "tab_perfil": " Profile ",
+        "profile_header": "User Profile",
+        "profile_email": "Email Address:",
+        "profile_pic": "Profile Picture:",
+        "profile_save_success": "Profile updated successfully.",
+        "profile_save_err": "Could not update profile. Check if username already exists.",
+        "field_current_pass": "Current Password (required to change password):",
+        "field_new_pass": "New Password:",
+        "field_confirm_new_pass": "Confirm New Password:",
+        "current_pass_err": "Incorrect current password.",
+        "email_invalid_err": "Invalid email address.",
+        "pass_required_err": "You must enter your current password to change it.",
+        "btn_save_profile": "Save Changes",
+        "tab_registro": " Register User ",
+        "btn_add": "Add",
+        "btn_confirm": "Confirm",
+        "change_avatar_title": "Change Profile Picture",
+        "current_avatar": "Current Picture:",
+        "new_avatar": "Select New Picture:",
+        "field_role": "Role:",
+        "role_creator": "Creator",
+        "role_employee": "Employee",
+        "tab_equipo": " Team ",
+        "exact_verification": "Verified on:",
+        "registered_time": "Registered:",
+        "member_role": "Role:",
+        "team_header": "Team Members",
+        "exact_date": "Registration Date:",
+        "last_connection": "Last login:",
+        "btn_delete": "Delete",
+        "delete_confirm_title": "Delete Account",
+        "delete_confirm_msg": "Are you sure you want to delete the account of {usuario}?",
+        "delete_self_err": "You cannot delete your own account.",
+        "delete_success": "The account was successfully deleted.",
+        "delete_err": "Error deleting the account.",
+        "active_status": "Active"
     }
 }
 
@@ -285,37 +461,31 @@ class VentasApp:
         self.mes_filtro_var = tk.StringVar()
         self.anio_filtro_var = tk.StringVar()
 
+        # Variables de control (Login)
+        self.login_user_var = tk.StringVar()
+        self.login_pass_var = tk.StringVar()
+        self.mantener_sesion_var = tk.BooleanVar(value=False)
+
+        # Variables de control (Pagos)
+        self.pago_id_actual = None
+        self.pago_titulo_var = tk.StringVar()
+        self.pago_monto_var = tk.StringVar()
+        self.pago_fecha_var = tk.StringVar(value=datetime.date.today().strftime("%Y-%m-%d"))
+
         # Estilo oscuro inicial
         self.setup_dark_styles()
         
         # Título dinámico
         self.root.title(self.tr("title"))
 
-        # Construir barra de configuración superior
-        self.build_top_bar()
-
-        # Crear estructura de pestañas (Notebook)
-        self.notebook = ttk.Notebook(self.root)
-        self.notebook.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
-
-        # Inicializar pestañas
-        self.tab_ventas = ttk.Frame(self.notebook)
-        self.tab_productos = ttk.Frame(self.notebook)
-        self.tab_config = ttk.Frame(self.notebook)
-
-        self.notebook.add(self.tab_ventas, text=self.tr("tab_ventas"))
-        self.notebook.add(self.tab_productos, text=self.tr("tab_productos"))
-        self.notebook.add(self.tab_config, text=self.tr("tab_config"))
-
-        # Construir layouts de cada pestaña
-        self.build_ventas_tab()
-        self.build_productos_tab()
-        self.build_config_tab()
-
-        # Inicializar datos y refrescar interfaces
-        self.inicializar_filtros_ventas()
-        self.actualizar_vista_ventas()
-        self.actualizar_vista_productos()
+        # Intentar cargar sesión persistente
+        usuario_guardado = self.cargar_sesion_guardada()
+        if usuario_guardado:
+            self.current_user = usuario_guardado
+            database.actualizar_ultima_conexion(usuario_guardado)
+            self.iniciar_interfaz_principal()
+        else:
+            self.mostrar_pantalla_login()
 
     def tr(self, key, **kwargs):
         """Retorna la cadena traducida para el idioma actual."""
@@ -323,6 +493,43 @@ class VentasApp:
         if kwargs:
             return text.format(**kwargs)
         return text
+
+    def cargar_sesion_guardada(self):
+        """Intenta cargar una sesión guardada. Retorna el usuario si la sesión es válida, o None."""
+        if os.path.exists(SESSION_FILE):
+            try:
+                import json
+                with open(SESSION_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if data.get("mantener_sesion") and data.get("usuario"):
+                        # Verificar que el usuario exista en la base de datos
+                        user_data = database.obtener_usuario(data["usuario"])
+                        if user_data:
+                            return data["usuario"]
+            except Exception as e:
+                print(f"Error al cargar la sesión guardada: {e}")
+        return None
+
+    def guardar_sesion(self, usuario):
+        """Guarda la sesión localmente."""
+        try:
+            import json
+            data = {
+                "usuario": usuario,
+                "mantener_sesion": True
+            }
+            with open(SESSION_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=4)
+        except Exception as e:
+            print(f"Error al guardar la sesión: {e}")
+
+    def borrar_sesion(self):
+        """Borra la sesión guardada localmente."""
+        if os.path.exists(SESSION_FILE):
+            try:
+                os.remove(SESSION_FILE)
+            except Exception as e:
+                print(f"Error al borrar la sesión: {e}")
 
     def get_card_bg(self):
         """Retorna el color de fondo de las tarjetas según el tema actual."""
@@ -344,6 +551,10 @@ class VentasApp:
         # Botón para ir a la pestaña de configuración
         self.btn_config_nav = ttk.Button(ctrl_frame, text=self.tr("btn_config"), style="Secondary.TButton", command=self.ir_a_configuracion)
         self.btn_config_nav.pack(side=tk.LEFT, padx=5)
+
+        # Botón para cerrar sesión
+        self.btn_logout = ttk.Button(ctrl_frame, text=self.tr("btn_logout"), style="Danger.TButton", command=self.cerrar_sesion)
+        self.btn_logout.pack(side=tk.LEFT, padx=5)
 
     def ir_a_configuracion(self):
         """Cambia la pestaña activa del Notebook a la pestaña de Configuración."""
@@ -386,6 +597,7 @@ class VentasApp:
                 )
             self.actualizar_vista_productos()
             self.actualizar_vista_ventas()
+            self.actualizar_vista_top_ventas()
             self.actualizar_estados_botones_config()
 
     def actualizar_estados_botones_config(self):
@@ -449,6 +661,8 @@ class VentasApp:
 
     def reconstruir_config_tab_textos(self):
         """Actualiza todas las etiquetas y textos dentro de la pestaña de configuración."""
+        if not hasattr(self, "lbl_config_header") or not self.lbl_config_header.winfo_exists():
+            return
         self.lbl_config_header.configure(text=self.tr("config_header"))
         self.lbl_lang_section.configure(text=self.tr("lang_section"))
         self.lbl_theme_section.configure(text=self.tr("theme_section"))
@@ -678,20 +892,61 @@ class VentasApp:
 
     def traducir_ui(self):
         self.root.title(self.tr("title"))
-        self.lbl_app_title.configure(text=self.tr("title"))
-        self.btn_config_nav.configure(text=self.tr("btn_config"))
-        self.notebook.tab(0, text=self.tr("tab_ventas"))
-        self.notebook.tab(1, text=self.tr("tab_productos"))
-        self.notebook.tab(2, text=self.tr("tab_config"))
         
-        self.lbl_catalog_title.configure(text=self.tr("catalog_title"))
-        self.btn_add_product.configure(text=self.tr("btn_add_product"))
-        
-        self.inicializar_filtros_ventas()
-        self.reconstruir_ventas_tab_textos()
-        self.reconstruir_config_tab_textos()
-        self.actualizar_vista_ventas()
-        self.actualizar_vista_productos()
+        # Traducir elementos de login si están activos
+        if hasattr(self, "login_frame") and self.login_frame.winfo_exists():
+            self.lbl_login_title.configure(text=self.tr("login_title"))
+            self.lbl_login_user.configure(text=self.tr("login_user"))
+            self.lbl_login_pass.configure(text=self.tr("login_pass"))
+            self.btn_login.configure(text=self.tr("btn_login"))
+            if hasattr(self, "cb_mantener_sesion") and self.cb_mantener_sesion.winfo_exists():
+                self.cb_mantener_sesion.configure(text=self.tr("keep_session"))
+            self.btn_register.configure(text=self.tr("btn_register"))
+            return
+            
+        if hasattr(self, "lbl_app_title") and self.lbl_app_title.winfo_exists():
+            self.lbl_app_title.configure(text=self.tr("title"))
+        if hasattr(self, "btn_config_nav") and self.btn_config_nav.winfo_exists():
+            self.btn_config_nav.configure(text=self.tr("btn_config"))
+        if hasattr(self, "btn_logout") and self.btn_logout.winfo_exists():
+            self.btn_logout.configure(text=self.tr("btn_logout"))
+            
+        if hasattr(self, "notebook") and self.notebook.winfo_exists():
+            self.notebook.tab(self.tab_ventas, text=self.tr("tab_ventas"))
+            self.notebook.tab(self.tab_productos, text=self.tr("tab_productos"))
+            self.notebook.tab(self.tab_top_ventas, text=self.tr("tab_top_ventas"))
+            self.notebook.tab(self.tab_pagos, text=self.tr("tab_pagos"))
+            self.notebook.tab(self.tab_equipo, text=self.tr("tab_equipo"))
+            self.notebook.tab(self.tab_perfil, text=self.tr("tab_perfil"))
+            try:
+                self.notebook.tab(self.tab_registro, text=self.tr("tab_registro"))
+            except tk.TclError:
+                pass
+            self.notebook.tab(self.tab_config, text=self.tr("tab_config"))
+            
+        if hasattr(self, "lbl_catalog_title") and self.lbl_catalog_title.winfo_exists():
+            self.lbl_catalog_title.configure(text=self.tr("catalog_title"))
+        if hasattr(self, "btn_add_product") and self.btn_add_product.winfo_exists():
+            self.btn_add_product.configure(text=self.tr("btn_add_product"))
+            
+        if hasattr(self, "combo_mes") and self.combo_mes.winfo_exists():
+            self.inicializar_filtros_ventas()
+            self.reconstruir_ventas_tab_textos()
+            self.reconstruir_config_tab_textos()
+            if hasattr(self, "lbl_top_history_title") and self.lbl_top_history_title.winfo_exists():
+                self.reconstruir_top_ventas_tab_textos()
+            if hasattr(self, "lbl_pagos_header") and self.lbl_pagos_header.winfo_exists():
+                self.reconstruir_pagos_tab_textos()
+            if hasattr(self, "lbl_profile_header") and self.lbl_profile_header.winfo_exists():
+                self.reconstruir_perfil_tab_textos()
+            if hasattr(self, "lbl_register_header") and self.lbl_register_header.winfo_exists():
+                self.reconstruir_registro_tab_textos()
+            if hasattr(self, "lbl_equipo_header") and self.lbl_equipo_header.winfo_exists():
+                self.reconstruir_equipo_tab_textos()
+            self.actualizar_vista_ventas()
+            self.actualizar_vista_productos()
+            self.actualizar_vista_top_ventas()
+            self.actualizar_lista_pagos()
 
     def actualizar_colores_widgets(self, widget, bg_color, card_bg, fg_color, muted_fg, entry_bg, entry_fg, border_color):
         widget_class = widget.winfo_class()
@@ -730,6 +985,12 @@ class VentasApp:
         elif widget_class == "Checkbutton":
             widget.configure(bg=card_bg, fg=fg_color, selectcolor=entry_bg,
                              activebackground=card_bg, activeforeground=fg_color)
+        elif widget_class in ("Listbox", "Text"):
+            widget.configure(bg=entry_bg, fg=entry_fg, highlightbackground=border_color, 
+                             highlightcolor=self.primary_color, selectbackground=self.primary_color,
+                             selectforeground=("#131326" if self.current_theme == "dark" else "#ffffff"))
+            if widget_class == "Text":
+                widget.configure(insertbackground=entry_fg)
         elif widget_class == "Canvas":
             curr_bg = widget.cget("bg")
             if curr_bg in ("#1d1d36", "#ffffff"):
@@ -1567,6 +1828,7 @@ class VentasApp:
 
             self.actualizar_vista_productos()
             self.actualizar_vista_ventas()
+            self.actualizar_vista_top_ventas()
             
             messagebox.showinfo(self.tr("sell_success_title"), self.tr("sell_success_desc", nombre=nombre, precio=precio))
         except Exception as e:
@@ -1633,6 +1895,8 @@ class VentasApp:
                 self.ganancia_var.set("")
 
     def trigger_calculo_auto(self):
+        if not hasattr(self, "entry_ganancia") or not self.entry_ganancia.winfo_exists():
+            return
         if self.auto_calcular.get():
             self.entry_ganancia.configure(state="disabled")
             self.calcular_ganancia_auto()
@@ -1679,6 +1943,7 @@ class VentasApp:
             messagebox.showinfo(self.tr("success"), self.tr("manual_sale_success"))
             self.limpiar_formulario_ventas()
             self.actualizar_vista_ventas()
+            self.actualizar_vista_top_ventas()
         except Exception as e:
             messagebox.showerror("Error", self.tr("save_err", e=e))
 
@@ -1735,6 +2000,7 @@ class VentasApp:
                 
                 messagebox.showinfo(self.tr("success"), self.tr("delete_sale_success"))
                 self.actualizar_vista_ventas()
+                self.actualizar_vista_top_ventas()
             except Exception as e:
                 messagebox.showerror("Error", self.tr("delete_sale_err", e=e))
 
@@ -1848,6 +2114,1503 @@ class VentasApp:
                 entry_fg="#ffffff", 
                 border_color="#2d2d54"
             )
+
+    def mostrar_pantalla_login(self):
+        # Crear frame principal de login
+        self.login_frame = ttk.Frame(self.root)
+        self.login_frame.pack(fill=tk.BOTH, expand=True)
+
+        # Configurar grid para centrado
+        self.login_frame.rowconfigure(0, weight=1)
+        self.login_frame.rowconfigure(2, weight=1)
+        self.login_frame.columnconfigure(0, weight=1)
+        self.login_frame.columnconfigure(2, weight=1)
+
+        # Tarjeta del login
+        card = ttk.Frame(self.login_frame, style="Card.TFrame", padding=30)
+        card.grid(row=1, column=1, sticky="")
+
+        # Título
+        self.lbl_login_title = ttk.Label(card, text=self.tr("login_title"), font=("Helvetica", 18, "bold"), style="Card.TLabel")
+        self.lbl_login_title.pack(anchor="center", pady=(0, 20))
+
+        # Usuario
+        self.lbl_login_user = ttk.Label(card, text=self.tr("login_user"), style="Card.TLabel")
+        self.lbl_login_user.pack(anchor="w", pady=(5, 2))
+        
+        self.entry_login_user = tk.Entry(card, textvariable=self.login_user_var, bg="#252547", fg="#ffffff", 
+                                         insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                         highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_login_user.pack(fill=tk.X, pady=(0, 15), ipady=4, ipadx=10)
+
+        # Contraseña
+        self.lbl_login_pass = ttk.Label(card, text=self.tr("login_pass"), style="Card.TLabel")
+        self.lbl_login_pass.pack(anchor="w", pady=(5, 2))
+        
+        self.entry_login_pass = tk.Entry(card, textvariable=self.login_pass_var, show="*", bg="#252547", fg="#ffffff", 
+                                         insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                         highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_login_pass.pack(fill=tk.X, pady=(0, 15), ipady=4, ipadx=10)
+
+        # Casilla para mantener sesión
+        self.cb_mantener_sesion = tk.Checkbutton(card, text=self.tr("keep_session"), 
+                                                 variable=self.mantener_sesion_var,
+                                                 bg="#1d1d36", fg="#e4e4e7", selectcolor="#252547", 
+                                                 activebackground="#1d1d36", activeforeground="#ffffff",
+                                                 font=("Helvetica", 9))
+        self.cb_mantener_sesion.pack(anchor="w", pady=(0, 15))
+
+        # Botones
+        self.btn_login = ttk.Button(card, text=self.tr("btn_login"), style="Primary.TButton", command=self.procesar_login)
+        self.btn_login.pack(fill=tk.X, pady=(0, 20), ipady=5)
+
+        # Binds para presionar Enter
+        self.entry_login_user.bind("<Return>", lambda e: self.procesar_login())
+        self.entry_login_pass.bind("<Return>", lambda e: self.procesar_login())
+
+        # Asegurar colores iniciales adecuados
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                self.login_frame, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+        else:
+            self.actualizar_colores_widgets(
+                self.login_frame, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
+        
+        self.entry_login_user.focus_set()
+
+    def procesar_login(self):
+        usuario = self.login_user_var.get().strip()
+        contrasena = self.login_pass_var.get()
+
+        if not usuario or not contrasena:
+            messagebox.showwarning(self.tr("attention"), self.tr("register_empty"))
+            return
+
+        if database.verificar_credenciales(usuario, contrasena):
+            # Guardar usuario activo de sesión
+            self.current_user = usuario
+            
+            # Actualizar última conexión en la base de datos
+            database.actualizar_ultima_conexion(usuario)
+            
+            # Guardar o borrar sesión persistente según la selección
+            if self.mantener_sesion_var.get():
+                self.guardar_sesion(usuario)
+            else:
+                self.borrar_sesion()
+            
+            # Limpiar entradas de login
+            self.login_user_var.set("")
+            self.login_pass_var.set("")
+            
+            # Destruir pantalla de login
+            self.login_frame.destroy()
+            
+            # Cargar la interfaz principal
+            self.iniciar_interfaz_principal()
+        else:
+            messagebox.showerror("Error", self.tr("login_err"))
+
+    def build_registro_tab(self):
+        container = ttk.Frame(self.tab_registro)
+        container.pack(fill=tk.BOTH, expand=True, padx=25, pady=25)
+
+        # Centrar el formulario de registro usando un grid con pesos
+        container.rowconfigure(0, weight=1)
+        container.rowconfigure(2, weight=1)
+        container.columnconfigure(0, weight=1)
+        container.columnconfigure(2, weight=1)
+
+        card = ttk.Frame(container, style="Card.TFrame", padding=30)
+        card.grid(row=1, column=1, sticky="")
+
+        self.lbl_register_header = ttk.Label(card, text=self.tr("register_title"), font=("Helvetica", 14, "bold"), style="Card.TLabel")
+        self.lbl_register_header.pack(anchor="center", pady=(0, 15))
+
+        # Variables locales del formulario de registro
+        self.reg_user_var = tk.StringVar()
+        self.reg_email_var = tk.StringVar()
+        self.reg_pass_var = tk.StringVar()
+        self.reg_confirm_var = tk.StringVar()
+        self.reg_rol_var = tk.StringVar(value="Empleado")
+
+        # Usuario
+        self.lbl_reg_user = ttk.Label(card, text=self.tr("login_user"), style="Card.TLabel")
+        self.lbl_reg_user.pack(anchor="w", pady=(3, 1))
+        self.entry_reg_user = tk.Entry(card, textvariable=self.reg_user_var, bg="#252547", fg="#ffffff", 
+                                       insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                       highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_reg_user.pack(fill=tk.X, pady=(0, 10), ipady=3, ipadx=10)
+
+        # Correo Electrónico
+        self.lbl_reg_email = ttk.Label(card, text=self.tr("profile_email"), style="Card.TLabel")
+        self.lbl_reg_email.pack(anchor="w", pady=(3, 1))
+        self.entry_reg_email = tk.Entry(card, textvariable=self.reg_email_var, bg="#252547", fg="#ffffff", 
+                                        insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                        highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_reg_email.pack(fill=tk.X, pady=(0, 10), ipady=3, ipadx=10)
+
+        # Contraseña
+        self.lbl_reg_pass = ttk.Label(card, text=self.tr("login_pass"), style="Card.TLabel")
+        self.lbl_reg_pass.pack(anchor="w", pady=(3, 1))
+        self.entry_reg_pass = tk.Entry(card, textvariable=self.reg_pass_var, show="*", bg="#252547", fg="#ffffff", 
+                                       insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                       highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_reg_pass.pack(fill=tk.X, pady=(0, 10), ipady=3, ipadx=10)
+
+        # Confirmar Contraseña
+        self.lbl_reg_confirm = ttk.Label(card, text=self.tr("confirm_pass"), style="Card.TLabel")
+        self.lbl_reg_confirm.pack(anchor="w", pady=(3, 1))
+        self.entry_reg_confirm = tk.Entry(card, textvariable=self.reg_confirm_var, show="*", bg="#252547", fg="#ffffff", 
+                                          insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                          highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_reg_confirm.pack(fill=tk.X, pady=(0, 10), ipady=3, ipadx=10)
+
+        # Rol
+        self.lbl_reg_rol = ttk.Label(card, text=self.tr("field_role"), style="Card.TLabel")
+        self.lbl_reg_rol.pack(anchor="w", pady=(3, 1))
+        
+        self.combo_reg_rol = ttk.Combobox(card, textvariable=self.reg_rol_var, state="readonly", font=("Helvetica", 10))
+        self.combo_reg_rol.pack(fill=tk.X, pady=(0, 15))
+        self.combo_reg_rol["values"] = [self.tr("role_creator"), self.tr("role_employee")]
+        self.combo_reg_rol.set(self.tr("role_employee"))
+
+        # Botón Registrar
+        self.btn_reg_submit = ttk.Button(card, text=self.tr("btn_register"), style="Primary.TButton", command=self.procesar_registro_usuario)
+        self.btn_reg_submit.pack(fill=tk.X, pady=(5, 0), ipady=4)
+
+        # Binds
+        self.entry_reg_user.bind("<Return>", lambda e: self.procesar_registro_usuario())
+        self.entry_reg_email.bind("<Return>", lambda e: self.procesar_registro_usuario())
+        self.entry_reg_pass.bind("<Return>", lambda e: self.procesar_registro_usuario())
+        self.entry_reg_confirm.bind("<Return>", lambda e: self.procesar_registro_usuario())
+
+    def reconstruir_registro_tab_textos(self):
+        if not hasattr(self, "lbl_register_header") or not self.lbl_register_header.winfo_exists():
+            return
+        self.lbl_register_header.configure(text=self.tr("register_title"))
+        self.lbl_reg_user.configure(text=self.tr("login_user"))
+        self.lbl_reg_email.configure(text=self.tr("profile_email"))
+        self.lbl_reg_pass.configure(text=self.tr("login_pass"))
+        self.lbl_reg_confirm.configure(text=self.tr("confirm_pass"))
+        self.lbl_reg_rol.configure(text=self.tr("field_role"))
+        self.btn_reg_submit.configure(text=self.tr("btn_register"))
+        
+        current_val = self.reg_rol_var.get()
+        is_creator = current_val in ["Creador", "Creator"]
+        self.combo_reg_rol["values"] = [self.tr("role_creator"), self.tr("role_employee")]
+        self.combo_reg_rol.set(self.tr("role_creator") if is_creator else self.tr("role_employee"))
+
+    def procesar_registro_usuario(self):
+        u = self.reg_user_var.get().strip()
+        e = self.reg_email_var.get().strip()
+        p = self.reg_pass_var.get()
+        c = self.reg_confirm_var.get()
+        rol_display = self.reg_rol_var.get()
+
+        if rol_display in ["Creador", "Creator"]:
+            rol_db = "Creador"
+        else:
+            rol_db = "Empleado"
+
+        if not u or not p:
+            messagebox.showwarning(self.tr("attention"), self.tr("register_empty"))
+            return
+
+        # Validar formato de correo si no está vacío
+        if e:
+            import re
+            patron = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+            if not re.match(patron, e):
+                messagebox.showerror(self.tr("validation_err"), self.tr("email_invalid_err"))
+                return
+
+        if p != c:
+            messagebox.showerror("Error", self.tr("pass_mismatch"))
+            return
+
+        if database.registrar_usuario(u, p, correo=e, rol=rol_db):
+            messagebox.showinfo(self.tr("success"), self.tr("register_success"))
+            # Limpiar formulario
+            self.reg_user_var.set("")
+            self.reg_email_var.set("")
+            self.reg_pass_var.set("")
+            self.reg_confirm_var.set("")
+            self.combo_reg_rol.set(self.tr("role_employee"))
+            self.actualizar_vista_equipo()
+        else:
+            messagebox.showerror("Error", self.tr("register_err"))
+        self.entry_reg_user.focus_set()
+
+    def iniciar_interfaz_principal(self):
+        # Obtener rol del usuario activo
+        user_data = database.obtener_usuario(self.current_user)
+        self.current_user_role = user_data[5] if (user_data and len(user_data) > 5) else "Empleado"
+
+        # Construir barra de configuración superior
+        self.build_top_bar()
+
+        # Crear estructura de pestañas (Notebook)
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
+
+        # Inicializar pestañas
+        self.tab_ventas = ttk.Frame(self.notebook)
+        self.tab_productos = ttk.Frame(self.notebook)
+        self.tab_top_ventas = ttk.Frame(self.notebook)
+        self.tab_pagos = ttk.Frame(self.notebook)
+        self.tab_equipo = ttk.Frame(self.notebook)
+        self.tab_perfil = ttk.Frame(self.notebook)
+        self.tab_registro = ttk.Frame(self.notebook)
+        self.tab_config = ttk.Frame(self.notebook)
+
+        self.notebook.add(self.tab_ventas, text=self.tr("tab_ventas"))
+        self.notebook.add(self.tab_productos, text=self.tr("tab_productos"))
+        self.notebook.add(self.tab_top_ventas, text=self.tr("tab_top_ventas"))
+        self.notebook.add(self.tab_pagos, text=self.tr("tab_pagos"))
+        self.notebook.add(self.tab_equipo, text=self.tr("tab_equipo"))
+        self.notebook.add(self.tab_perfil, text=self.tr("tab_perfil"))
+        if self.current_user_role == "Creador":
+            self.notebook.add(self.tab_registro, text=self.tr("tab_registro"))
+        self.notebook.add(self.tab_config, text=self.tr("tab_config"))
+
+        # Construir layouts de cada pestaña
+        self.build_ventas_tab()
+        self.build_productos_tab()
+        self.build_top_ventas_tab()
+        self.build_pagos_tab()
+        self.build_equipo_tab()
+        self.build_perfil_tab()
+        self.build_registro_tab()
+        self.build_config_tab()
+
+        # Inicializar datos y refrescar interfaces
+        self.inicializar_filtros_ventas()
+        self.actualizar_vista_ventas()
+        self.actualizar_vista_productos()
+        self.actualizar_vista_equipo()
+        self.actualizar_vista_perfil()
+        self.actualizar_vista_top_ventas()
+        self.actualizar_vista_pagos()
+        
+        # Aplicar colores de tema actuales
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                self.root, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+        else:
+            self.actualizar_colores_widgets(
+                self.root, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
+
+    def cerrar_sesion(self):
+        # Borrar sesión guardada al cerrar sesión explícitamente
+        self.borrar_sesion()
+        self.mantener_sesion_var.set(False)
+
+        # Destruir elementos principales
+        if hasattr(self, "top_bar") and self.top_bar.winfo_exists():
+            self.top_bar.destroy()
+        if hasattr(self, "notebook") and self.notebook.winfo_exists():
+            self.notebook.destroy()
+            
+        # Re-mostrar login
+        self.mostrar_pantalla_login()
+
+    def build_equipo_tab(self):
+        container = ttk.Frame(self.tab_equipo)
+        container.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+        
+        self.lbl_equipo_header = ttk.Label(container, text=self.tr("team_header"), font=("Helvetica", 14, "bold"), style="Section.TLabel")
+        self.lbl_equipo_header.pack(anchor="w", pady=(0, 15))
+        
+        self.scroll_equipo = ScrollableFrame(container)
+        self.scroll_equipo.pack(fill=tk.BOTH, expand=True)
+
+    def reconstruir_equipo_tab_textos(self):
+        if hasattr(self, "lbl_equipo_header") and self.lbl_equipo_header.winfo_exists():
+            self.lbl_equipo_header.configure(text=self.tr("team_header"))
+        self.actualizar_vista_equipo()
+
+    def calcular_tiempo_registro(self, fecha_str):
+        if not fecha_str:
+            return ""
+        import datetime
+        try:
+            reg_time = datetime.datetime.strptime(fecha_str, "%Y-%m-%d %H:%M:%S")
+            now = datetime.datetime.now()
+            delta = now - reg_time
+            if delta.total_seconds() < 0:
+                return "0m"
+            days = delta.days
+            hours = delta.seconds // 3600
+            minutes = (delta.seconds % 3600) // 60
+            
+            parts = []
+            if self.current_lang == "es":
+                if days > 0:
+                    parts.append(f"{days} día(s)")
+                if hours > 0:
+                    parts.append(f"{hours} hora(s)")
+                parts.append(f"{minutes} minuto(s)")
+                return ", ".join(parts)
+            else:
+                if days > 0:
+                    parts.append(f"{days} day(s)")
+                if hours > 0:
+                    parts.append(f"{hours} hour(s)")
+                parts.append(f"{minutes} minute(s)")
+                return ", ".join(parts)
+        except Exception as e:
+            print(f"Error parseando fecha: {e}")
+            return fecha_str
+
+    def actualizar_vista_equipo(self):
+        if not hasattr(self, "scroll_equipo") or not self.scroll_equipo.winfo_exists():
+            return
+            
+        # Limpiar contenedor de tarjetas
+        for child in self.scroll_equipo.scrollable_frame.winfo_children():
+            child.destroy()
+            
+        usuarios = database.obtener_todos_los_usuarios()
+        
+        # Grid layout inside the scrollable frame
+        self.scroll_equipo.scrollable_frame.columnconfigure(0, weight=1)
+        
+        for idx, user_data in enumerate(usuarios):
+            id_user, usuario, _, correo, foto_path, rol, fecha_registro, ultima_conexion = user_data
+            
+            # Crear una tarjeta para el miembro
+            card = ttk.Frame(self.scroll_equipo.scrollable_frame, style="Card.TFrame", padding=15)
+            card.grid(row=idx, column=0, sticky="ew", pady=8, padx=5)
+            
+            # Columna izquierda: Imagen de perfil
+            img_container = ttk.Frame(card, style="Card.TFrame")
+            img_container.pack(side=tk.LEFT, padx=(0, 15))
+            
+            lbl_avatar = tk.Label(img_container, bg=self.get_card_bg())
+            lbl_avatar.pack()
+            
+            img_loaded = False
+            if foto_path:
+                full_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), foto_path)
+                if os.path.exists(full_path):
+                    try:
+                        img_pil = Image.open(full_path)
+                        img_pil = img_pil.resize((64, 64), Image.Resampling.LANCZOS)
+                        img_tk = ImageTk.PhotoImage(img_pil)
+                        self.img_references[f"team_avatar_{usuario}_{idx}"] = img_tk
+                        lbl_avatar.configure(image=img_tk)
+                        img_loaded = True
+                    except Exception as e:
+                        print(f"Error renderizando avatar en equipo: {e}")
+                        
+            if not img_loaded:
+                lbl_avatar.destroy()
+                canvas = tk.Canvas(img_container, width=64, height=64, bg="#252547" if self.current_theme == "dark" else "#ffffff", bd=0, highlightthickness=0)
+                canvas.pack()
+                canvas.create_oval(24, 12, 40, 28, fill="#71717a", outline="")
+                canvas.create_oval(12, 34, 52, 64, fill="#71717a", outline="")
+            
+            # Botón de eliminar en el extremo derecho si el usuario activo es Creador
+            if self.current_user_role == "Creador":
+                btn_del = ttk.Button(card, text=self.tr("btn_delete"), style="Secondary.TButton", 
+                                     command=lambda uid=id_user, uname=usuario: self.confirmar_y_eliminar_usuario(uid, uname))
+                btn_del.pack(side=tk.RIGHT, padx=(15, 0))
+            
+            # Columna central: Nombre, Correo y Rol
+            info_container = ttk.Frame(card, style="Card.TFrame")
+            info_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            
+            lbl_name = ttk.Label(info_container, text=usuario, font=("Helvetica", 12, "bold"), style="Card.TLabel")
+            lbl_name.pack(anchor="w", pady=(0, 2))
+            
+            rol_text = self.tr("role_creator") if rol == "Creador" else self.tr("role_employee")
+            lbl_role = ttk.Label(info_container, text=f"{self.tr('member_role')} {rol_text}", font=("Helvetica", 9, "bold"), foreground=self.primary_color, style="Card.TLabel")
+            lbl_role.pack(anchor="w", pady=(0, 2))
+            
+            if correo:
+                lbl_email = ttk.Label(info_container, text=correo, font=("Helvetica", 9), style="Muted.TLabel")
+                lbl_email.pack(anchor="w")
+                
+            # Columna derecha: Tiempos de registro y última conexión
+            time_container = ttk.Frame(card, style="Card.TFrame")
+            time_container.pack(side=tk.RIGHT, padx=(15, 0))
+            
+            tiempo_transcurrido = self.calcular_tiempo_registro(fecha_registro)
+            lbl_elapsed = ttk.Label(time_container, text=f"{self.tr('registered_time')} {tiempo_transcurrido}", font=("Helvetica", 9), style="Card.TLabel")
+            lbl_elapsed.pack(anchor="e", pady=(0, 2))
+            
+            is_active_user = (usuario.lower() == self.current_user.lower())
+            if is_active_user:
+                rel_conn = self.tr("active_status")
+                conn_fg = "#00e676" if self.current_theme == "dark" else "#2e7d32"
+            else:
+                tiempo_conexion = self.calcular_tiempo_registro(ultima_conexion)
+                rel_conn = f"hace {tiempo_conexion}" if self.current_lang == "es" else f"{tiempo_conexion} ago"
+                conn_fg = "#ffffff" if self.current_theme == "dark" else "#1f2937"
+
+            lbl_conn_elapsed = tk.Label(
+                time_container, 
+                text=f"{self.tr('last_connection')} {rel_conn}", 
+                font=("Helvetica", 9, "bold"), 
+                bg=self.get_card_bg(), 
+                fg=conn_fg
+            )
+            lbl_conn_elapsed.pack(anchor="e", pady=(0, 2))
+            
+            if fecha_registro:
+                lbl_exact = ttk.Label(time_container, text=f"{self.tr('exact_date')} {fecha_registro}", font=("Helvetica", 8), style="Muted.TLabel")
+                lbl_exact.pack(anchor="e")
+
+            # Aplicar colores del tema actual
+            if self.current_theme == "light":
+                self.actualizar_colores_widgets(card, "#ffffff", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+            else:
+                self.actualizar_colores_widgets(card, "#1d1d36", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+
+            # Forzar color verde para el usuario activo (sobreescribiendo actualizar_colores_widgets)
+            if is_active_user:
+                lbl_conn_elapsed.configure(fg=conn_fg)
+
+    def confirmar_y_eliminar_usuario(self, id_usuario, nombre_usuario):
+        # 1. Validar que no se elimine a sí mismo
+        if nombre_usuario.lower() == self.current_user.lower():
+            messagebox.showerror(self.tr("validation_err"), self.tr("delete_self_err"))
+            return
+            
+        # 2. Confirmación al usuario
+        confirm_msg = self.tr("delete_confirm_msg").format(usuario=nombre_usuario)
+        if messagebox.askyesno(self.tr("delete_confirm_title"), confirm_msg):
+            if database.eliminar_usuario(id_usuario):
+                messagebox.showinfo(self.tr("success"), self.tr("delete_success"))
+                self.actualizar_vista_equipo()
+            else:
+                messagebox.showerror("Error", self.tr("delete_err"))
+
+    def build_perfil_tab(self):
+        container = ttk.Frame(self.tab_perfil)
+        container.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+
+        # Usar dos columnas principales
+        left_panel = ttk.Frame(container, width=220)
+        left_panel.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 20))
+        left_panel.pack_propagate(False)
+
+        right_panel = ttk.Frame(container)
+        right_panel.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
+
+        # Tarjeta Izquierda (Foto de Perfil)
+        self.card_foto = ttk.Frame(left_panel, style="Card.TFrame", padding=15)
+        self.card_foto.pack(fill=tk.BOTH, expand=True)
+
+        self.lbl_profile_pic_title = ttk.Label(self.card_foto, text=self.tr("profile_pic"), style="Section.TLabel")
+        self.lbl_profile_pic_title.pack(anchor="center", pady=(0, 15))
+
+        # Contenedor para mostrar la imagen (Canvas o Label)
+        self.avatar_container = ttk.Frame(self.card_foto, style="Card.TFrame")
+        self.avatar_container.pack(anchor="center", pady=10)
+        
+        self.lbl_profile_avatar = tk.Label(self.avatar_container, bg=self.get_card_bg())
+        self.lbl_profile_avatar.pack()
+
+        # Botón Agregar para abrir la ventana de cambio de foto de perfil
+        self.btn_agregar_foto = ttk.Button(self.card_foto, text=self.tr("btn_add"), style="Secondary.TButton", command=self.abrir_ventana_foto_perfil)
+        self.btn_agregar_foto.pack(anchor="center", pady=10)
+
+        # Tarjeta Derecha (Formulario)
+        self.card_form = ttk.Frame(right_panel, style="Card.TFrame", padding=20)
+        self.card_form.pack(fill=tk.BOTH, expand=True)
+
+        self.lbl_profile_header = ttk.Label(self.card_form, text=self.tr("profile_header"), font=("Helvetica", 14, "bold"), style="Card.TLabel")
+        self.lbl_profile_header.pack(anchor="w", pady=(0, 15))
+
+        # Variables locales del formulario
+        self.profile_user_var = tk.StringVar()
+        self.profile_email_var = tk.StringVar()
+        self.profile_current_pass_var = tk.StringVar()
+        self.profile_new_pass_var = tk.StringVar()
+        self.profile_confirm_new_pass_var = tk.StringVar()
+        self.profile_img_path_var = tk.StringVar()
+
+        # Nombre de Usuario
+        self.lbl_profile_user = ttk.Label(self.card_form, text=self.tr("login_user"), style="Card.TLabel")
+        self.lbl_profile_user.pack(anchor="w", pady=(5, 2))
+        self.entry_profile_user = tk.Entry(self.card_form, textvariable=self.profile_user_var, bg="#252547", fg="#ffffff", 
+                                           insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                           highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_profile_user.pack(fill=tk.X, pady=(0, 10), ipady=3)
+
+        # Correo Electrónico
+        self.lbl_profile_email = ttk.Label(self.card_form, text=self.tr("profile_email"), style="Card.TLabel")
+        self.lbl_profile_email.pack(anchor="w", pady=(5, 2))
+        self.entry_profile_email = tk.Entry(self.card_form, textvariable=self.profile_email_var, bg="#252547", fg="#ffffff", 
+                                            insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                            highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_profile_email.pack(fill=tk.X, pady=(0, 10), ipady=3)
+
+        # Fecha de Registro / Verificación
+        self.lbl_profile_registered = ttk.Label(self.card_form, text="", style="Card.TLabel", font=("Helvetica", 9, "italic"))
+        self.lbl_profile_registered.pack(anchor="w", pady=(0, 10))
+
+        # Contraseña Actual
+        self.lbl_profile_current_pass = ttk.Label(self.card_form, text=self.tr("field_current_pass"), style="Card.TLabel")
+        self.lbl_profile_current_pass.pack(anchor="w", pady=(5, 2))
+        self.entry_profile_current_pass = tk.Entry(self.card_form, textvariable=self.profile_current_pass_var, show="*", bg="#252547", fg="#ffffff", 
+                                                   insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                                   highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_profile_current_pass.pack(fill=tk.X, pady=(0, 10), ipady=3)
+
+        # Nueva Contraseña
+        self.lbl_profile_new_pass = ttk.Label(self.card_form, text=self.tr("field_new_pass"), style="Card.TLabel")
+        self.lbl_profile_new_pass.pack(anchor="w", pady=(5, 2))
+        self.entry_profile_new_pass = tk.Entry(self.card_form, textvariable=self.profile_new_pass_var, show="*", bg="#252547", fg="#ffffff", 
+                                               insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                               highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_profile_new_pass.pack(fill=tk.X, pady=(0, 10), ipady=3)
+
+        # Confirmar Nueva Contraseña
+        self.lbl_profile_confirm_new_pass = ttk.Label(self.card_form, text=self.tr("field_confirm_new_pass"), style="Card.TLabel")
+        self.lbl_profile_confirm_new_pass.pack(anchor="w", pady=(5, 2))
+        self.entry_profile_confirm_new_pass = tk.Entry(self.card_form, textvariable=self.profile_confirm_new_pass_var, show="*", bg="#252547", fg="#ffffff", 
+                                                       insertbackground="#ffffff", relief="flat", bd=0, font=("Helvetica", 10),
+                                                       highlightthickness=1, highlightbackground="#2d2d54", highlightcolor=self.primary_color)
+        self.entry_profile_confirm_new_pass.pack(fill=tk.X, pady=(0, 15), ipady=3)
+
+        # Botón Guardar
+        self.btn_save_profile = ttk.Button(self.card_form, text=self.tr("btn_save_profile"), style="Primary.TButton", command=self.guardar_perfil)
+        self.btn_save_profile.pack(anchor="e", ipady=4, ipadx=10)
+
+    def abrir_ventana_foto_perfil(self):
+        modal = tk.Toplevel(self.root)
+        modal.title(self.tr("change_avatar_title"))
+        modal.geometry("380x480")
+        modal.resizable(False, False)
+        modal.transient(self.root)
+        modal.grab_set()
+
+        # Centrar el modal en pantalla
+        self.root.update_idletasks()
+        x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 190
+        y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 240
+        modal.geometry(f"+{x}+{y}")
+
+        # Tarjeta principal del modal
+        card = ttk.Frame(modal, style="Card.TFrame", padding=20)
+        card.pack(fill=tk.BOTH, expand=True)
+
+        # Título de la sección de foto actual
+        lbl_current = ttk.Label(card, text=self.tr("current_avatar"), font=("Helvetica", 11, "bold"), style="Card.TLabel")
+        lbl_current.pack(anchor="w", pady=(0, 5))
+
+        # Contenedor para previsualizar la foto actual/seleccionada
+        preview_container = ttk.Frame(card, style="Card.TFrame")
+        preview_container.pack(anchor="center", pady=10)
+
+        self.lbl_modal_avatar = tk.Label(preview_container, bg=self.get_card_bg())
+        self.lbl_modal_avatar.pack()
+
+        # Mostrar la foto actual de inicio
+        foto_actual_path = self.profile_img_path_var.get()
+        temp_img_path = tk.StringVar(value=foto_actual_path)
+
+        def render_modal_preview(path):
+            for child in preview_container.winfo_children():
+                if child != self.lbl_modal_avatar:
+                    child.destroy()
+            img_loaded = False
+            if path:
+                full_path = path if os.path.isabs(path) else os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+                if os.path.exists(full_path):
+                    try:
+                        img_pil = Image.open(full_path)
+                        img_pil = img_pil.resize((120, 120), Image.Resampling.LANCZOS)
+                        img_tk = ImageTk.PhotoImage(img_pil)
+                        self.img_references["modal_avatar"] = img_tk
+                        self.lbl_modal_avatar.configure(image=img_tk)
+                        img_loaded = True
+                    except Exception as e:
+                        print(f"Error renderizando avatar en modal: {e}")
+            if not img_loaded:
+                self.lbl_modal_avatar.configure(image="")
+                self.lbl_modal_avatar.pack_forget()
+                canvas = tk.Canvas(preview_container, width=120, height=120, bg="#252547" if self.current_theme == "dark" else "#ffffff", bd=0, highlightthickness=0)
+                canvas.pack()
+                canvas.create_oval(45, 25, 75, 55, fill="#71717a", outline="")
+                canvas.create_oval(25, 65, 95, 125, fill="#71717a", outline="")
+            else:
+                self.lbl_modal_avatar.pack()
+
+        # Renderizar la foto inicial
+        render_modal_preview(foto_actual_path)
+
+        # Etiqueta de drag & drop
+        lbl_select = ttk.Label(card, text=self.tr("new_avatar"), font=("Helvetica", 11, "bold"), style="Card.TLabel")
+        lbl_select.pack(anchor="w", pady=(10, 5))
+
+        # Drag & Drop Zone inside the modal
+        drop_box_modal = tk.Label(card, 
+                                  text=self.tr("drag_drop"), 
+                                  bg="#252547", fg="#a2a2d0", 
+                                  relief="solid", bd=1, 
+                                  highlightthickness=1, highlightbackground="#2d2d54",
+                                  font=("Helvetica", 9), 
+                                  pady=20, cursor="hand2")
+        drop_box_modal.pack(fill=tk.X, pady=(0, 20))
+
+        def seleccionar_foto_desde_explorador():
+            fpath = filedialog.askopenfilename(
+                parent=modal,
+                title=self.tr("field_image"),
+                filetypes=[("Imágenes", "*.png;*.jpg;*.jpeg"), ("PNG", "*.png"), ("JPG/JPEG", "*.jpg;*.jpeg")]
+            )
+            if fpath:
+                temp_img_path.set(fpath)
+                fname = os.path.basename(fpath)
+                if len(fname) > 30:
+                    fname = fname[:27] + "..."
+                drop_box_modal.config(text=self.tr("drag_drop_selected", filename=fname), fg="#00e676")
+                render_modal_preview(fpath)
+
+        drop_box_modal.bind("<Button-1>", lambda e: seleccionar_foto_desde_explorador())
+
+        if HAS_WINDND:
+            def on_modal_file_drop(files):
+                if files:
+                    file_bytes = files[0]
+                    try:
+                        fpath = file_bytes.decode('utf-8')
+                    except UnicodeDecodeError:
+                        fpath = file_bytes.decode('ansi')
+                    
+                    if fpath.lower().endswith(('.png', '.jpg', '.jpeg')):
+                        temp_img_path.set(fpath)
+                        fname = os.path.basename(fpath)
+                        if len(fname) > 30:
+                            fname = fname[:27] + "..."
+                        drop_box_modal.config(text=self.tr("drag_drop_selected", filename=fname), fg="#00e676")
+                        render_modal_preview(fpath)
+                    else:
+                        messagebox.showwarning("Formato no soportado", "Por favor, arrastra solo imágenes en formato PNG, JPG o JPEG.", parent=modal)
+
+            windnd.hook_dropfiles(modal, func=on_modal_file_drop)
+
+        # Botones
+        btn_container = ttk.Frame(card, style="Card.TFrame")
+        btn_container.pack(fill=tk.X, side=tk.BOTTOM, pady=(15, 0))
+
+        def confirmar_seleccion_foto():
+            self.profile_img_path_var.set(temp_img_path.get())
+            self.renderizar_avatar(temp_img_path.get())
+            modal.destroy()
+
+        btn_confirmar = ttk.Button(btn_container, text=self.tr("btn_confirm"), style="Primary.TButton", 
+                                   command=confirmar_seleccion_foto)
+        btn_confirmar.pack(side=tk.RIGHT, ipady=4, ipadx=10)
+
+        btn_cancelar = ttk.Button(btn_container, text=self.tr("btn_cancel"), style="Secondary.TButton", 
+                                  command=modal.destroy)
+        btn_cancelar.pack(side=tk.LEFT, ipady=4, ipadx=10)
+
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#f3f4f6", 
+                card_bg="#ffffff", 
+                fg_color="#1f2937", 
+                muted_fg="#4b5563", 
+                entry_bg="#ffffff", 
+                entry_fg="#1f2937", 
+                border_color="#d1d5db"
+            )
+            drop_box_modal.config(bg="#f3f4f6", fg="#4b5563", highlightbackground="#d1d5db")
+        else:
+            self.actualizar_colores_widgets(
+                modal, 
+                bg_color="#131326", 
+                card_bg="#1d1d36", 
+                fg_color="#ffffff", 
+                muted_fg="#a2a2d0", 
+                entry_bg="#252547", 
+                entry_fg="#ffffff", 
+                border_color="#2d2d54"
+            )
+
+    def renderizar_avatar(self, foto_path):
+        for child in self.avatar_container.winfo_children():
+            child.destroy()
+            
+        self.lbl_profile_avatar = tk.Label(self.avatar_container, bg=self.get_card_bg())
+        self.lbl_profile_avatar.pack()
+        
+        img_loaded = False
+        if foto_path:
+            full_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), foto_path)
+            if os.path.exists(full_path):
+                try:
+                    img_pil = Image.open(full_path)
+                    img_pil = img_pil.resize((120, 120), Image.Resampling.LANCZOS)
+                    img_tk = ImageTk.PhotoImage(img_pil)
+                    
+                    self.img_references["avatar_" + self.current_user] = img_tk
+                    self.lbl_profile_avatar.configure(image=img_tk)
+                    img_loaded = True
+                except Exception as e:
+                    print(f"Error renderizando avatar {full_path}: {e}")
+                    
+        if not img_loaded:
+            self.lbl_profile_avatar.destroy()
+            
+            canvas = tk.Canvas(self.avatar_container, width=120, height=120, bg="#252547", bd=0, highlightthickness=0)
+            canvas.pack()
+            canvas.create_oval(45, 25, 75, 55, fill="#71717a", outline="")
+            canvas.create_oval(25, 65, 95, 125, fill="#71717a", outline="")
+            
+            self.lbl_profile_avatar = canvas
+            
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(self.avatar_container, "#f3f4f6", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+        else:
+            self.actualizar_colores_widgets(self.avatar_container, "#131326", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+
+    def actualizar_vista_perfil(self):
+        if not hasattr(self, "current_user") or not self.current_user:
+            return
+            
+        self.profile_current_pass_var.set("")
+        self.profile_new_pass_var.set("")
+        self.profile_confirm_new_pass_var.set("")
+        
+        user_data = database.obtener_usuario(self.current_user)
+        if user_data:
+            id_user, usuario, _, correo, foto_path, _, fecha_registro, _ = user_data
+            self.profile_id_user = id_user
+            self.profile_user_var.set(usuario)
+            self.profile_email_var.set(correo if correo else "")
+            self.profile_img_path_var.set(foto_path if foto_path else "")
+            
+            self.renderizar_avatar(foto_path)
+            if fecha_registro:
+                self.lbl_profile_registered.configure(text=f"{self.tr('exact_verification')} {fecha_registro}")
+            else:
+                self.lbl_profile_registered.configure(text="")
+
+    def reconstruir_perfil_tab_textos(self):
+        if not hasattr(self, "lbl_profile_header") or not self.lbl_profile_header.winfo_exists():
+            return
+            
+        self.lbl_profile_pic_title.configure(text=self.tr("profile_pic"))
+        self.lbl_profile_header.configure(text=self.tr("profile_header"))
+        self.lbl_profile_user.configure(text=self.tr("login_user"))
+        self.lbl_profile_email.configure(text=self.tr("profile_email"))
+        self.lbl_profile_current_pass.configure(text=self.tr("field_current_pass"))
+        self.lbl_profile_new_pass.configure(text=self.tr("field_new_pass"))
+        self.lbl_profile_confirm_new_pass.configure(text=self.tr("field_confirm_new_pass"))
+        self.btn_save_profile.configure(text=self.tr("btn_save_profile"))
+        self.btn_agregar_foto.configure(text=self.tr("btn_add"))
+        
+        # Actualizar fecha de verificación
+        user_data = database.obtener_usuario(self.current_user)
+        if user_data and len(user_data) > 6 and user_data[6]:
+            self.lbl_profile_registered.configure(text=f"{self.tr('exact_verification')} {user_data[6]}")
+
+    def guardar_perfil(self):
+        if not hasattr(self, "profile_id_user") or not self.profile_id_user:
+            return
+            
+        nuevo_usuario = self.profile_user_var.get().strip()
+        correo = self.profile_email_var.get().strip()
+        pass_actual = self.profile_current_pass_var.get()
+        pass_nueva = self.profile_new_pass_var.get()
+        pass_confirmar = self.profile_confirm_new_pass_var.get()
+        img_sel_path = self.profile_img_path_var.get().strip()
+
+        if not nuevo_usuario:
+            messagebox.showerror(self.tr("validation_err"), self.tr("name_req"))
+            return
+
+        # 1. Validar correo electrónico
+        if correo:
+            import re
+            patron = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+            if not re.match(patron, correo):
+                messagebox.showerror(self.tr("validation_err"), self.tr("email_invalid_err"))
+                return
+
+        # 2. Validar cambio de contraseña
+        contrasena_actualizada = False
+        if pass_nueva or pass_confirmar or pass_actual:
+            if not pass_actual:
+                messagebox.showerror(self.tr("validation_err"), self.tr("pass_required_err"))
+                return
+                
+            # Verificar contraseña actual
+            if not database.verificar_credenciales(self.current_user, pass_actual):
+                messagebox.showerror(self.tr("validation_err"), self.tr("current_pass_err"))
+                return
+
+            if pass_nueva != pass_confirmar:
+                messagebox.showerror(self.tr("validation_err"), self.tr("pass_mismatch"))
+                return
+                
+            contrasena_actualizada = True
+
+        user_data = database.obtener_usuario(self.current_user)
+        foto_path_act = user_data[4] if user_data else ""
+        
+        if img_sel_path != foto_path_act:
+            foto_final = self.guardar_imagen_local(img_sel_path)
+        else:
+            foto_final = foto_path_act
+
+        # Si se va a actualizar la contraseña, la pasamos; de lo contrario pasamos None/vacío
+        pass_final = pass_nueva if contrasena_actualizada else None
+        exito = database.actualizar_usuario(self.profile_id_user, nuevo_usuario, pass_final, correo, foto_final)
+        
+        if exito:
+            messagebox.showinfo(self.tr("success"), self.tr("profile_save_success"))
+            self.current_user = nuevo_usuario
+            self.actualizar_vista_perfil()
+            self.actualizar_vista_equipo()
+        else:
+            messagebox.showerror("Error", self.tr("profile_save_err"))
+            
+    def build_top_ventas_tab(self):
+        container = ttk.Frame(self.tab_top_ventas)
+        container.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+
+        # 1. Resumen KPIs de Top Ventas (Producto estrella, Unidades Totales Vendidas)
+        kpi_container = ttk.Frame(container)
+        kpi_container.pack(fill=tk.X, pady=(0, 15))
+
+        # KPI 1: Producto Estrella
+        self.card_star_prod = ttk.Frame(kpi_container, style="Card.TFrame", width=250, height=85)
+        self.card_star_prod.pack_propagate(False)
+        self.card_star_prod.pack(side=tk.LEFT, padx=(0, 15))
+        # Tira de acento
+        accent_star = tk.Canvas(self.card_star_prod, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_star.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_star.create_line(0, 0, 0, 1000, fill="#00f2fe", width=3)
+        
+        star_content = ttk.Frame(self.card_star_prod, style="Card.TFrame")
+        star_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_star_prod_val = ttk.Label(star_content, text="-", style="KpiNum.TLabel", foreground="#00f2fe")
+        self.lbl_star_prod_val.pack(anchor="center", pady=(15, 0))
+        self.lbl_star_prod_title = ttk.Label(star_content, text=self.tr("kpi_star_product"), style="KpiLabel.TLabel")
+        self.lbl_star_prod_title.pack(anchor="center")
+
+        # KPI 2: Total Unidades Vendidas
+        self.card_total_units = ttk.Frame(kpi_container, style="Card.TFrame", width=250, height=85)
+        self.card_total_units.pack_propagate(False)
+        self.card_total_units.pack(side=tk.LEFT, padx=(0, 15))
+        # Tira de acento
+        accent_units = tk.Canvas(self.card_total_units, width=3, bg="#1d1d36", highlightthickness=0)
+        accent_units.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 2))
+        accent_units.create_line(0, 0, 0, 1000, fill="#00e676", width=3)
+        
+        units_content = ttk.Frame(self.card_total_units, style="Card.TFrame")
+        units_content.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        self.lbl_total_units_val = ttk.Label(units_content, text="0", style="KpiNum.TLabel", foreground="#00e676")
+        self.lbl_total_units_val.pack(anchor="center", pady=(15, 0))
+        self.lbl_total_units_title = ttk.Label(units_content, text=self.tr("kpi_total_sold"), style="KpiLabel.TLabel")
+        self.lbl_total_units_title.pack(anchor="center")
+
+        # 2. Listado de Cards para el Ranking
+        list_card = ttk.Frame(container, style="Card.TFrame", padding=15)
+        list_card.pack(fill=tk.BOTH, expand=True)
+
+        self.lbl_top_history_title = ttk.Label(list_card, text=self.tr("top_ventas_title"), style="Section.TLabel")
+        self.lbl_top_history_title.pack(anchor="w", pady=(0, 10))
+
+        self.scroll_top_ventas = ScrollableFrame(list_card)
+        self.scroll_top_ventas.pack(fill=tk.BOTH, expand=True)
+
+    def actualizar_vista_top_ventas(self):
+        if not hasattr(self, "scroll_top_ventas") or not self.scroll_top_ventas.winfo_exists():
+            return
+            
+        # Limpiar contenedor
+        for child in self.scroll_top_ventas.scrollable_frame.winfo_children():
+            child.destroy()
+            
+        # Obtener datos agregados de la base de datos
+        datos_top = database.obtener_top_ventas()
+        
+        total_unidades = 0
+        producto_estrella = "-"
+        max_cantidad = 0
+        
+        # Grid layout inside the scrollable frame
+        self.scroll_top_ventas.scrollable_frame.columnconfigure(0, weight=1)
+        
+        N = len(datos_top)
+        
+        for idx, (producto, cantidad, recaudado, ganancia, foto_path) in enumerate(datos_top, 1):
+            total_unidades += cantidad
+            if cantidad > max_cantidad:
+                max_cantidad = cantidad
+                producto_estrella = producto
+                
+            # Determinar color del recuadro (borde)
+            if idx <= 3:
+                border_color = "#00e676"  # Verde para los 3 más vendidos
+            elif idx > N - 3:
+                border_color = "#ff3366"  # Rojo para los 3 menos vendidos
+            else:
+                border_color = "#f59e0b"  # Amarillo para el promedio
+                
+            # Tarjeta con borde
+            card = tk.Frame(self.scroll_top_ventas.scrollable_frame, 
+                            bg=self.get_card_bg(), 
+                            highlightthickness=2, 
+                            highlightbackground=border_color, 
+                            highlightcolor=border_color)
+            card.grid(row=idx-1, column=0, sticky="ew", pady=8, padx=5)
+            
+            # Sub-frame interior
+            inner_card = ttk.Frame(card, style="Card.TFrame", padding=10)
+            inner_card.pack(fill=tk.BOTH, expand=True)
+            
+            # Puesto (Rank)
+            lbl_rank = ttk.Label(inner_card, text=f"#{idx}", font=("Helvetica", 18, "bold"), foreground=border_color, style="Card.TLabel")
+            lbl_rank.pack(side=tk.LEFT, padx=(10, 20))
+            
+            # Imagen del producto
+            img_container = ttk.Frame(inner_card, style="Card.TFrame")
+            img_container.pack(side=tk.LEFT, padx=(0, 15))
+            
+            lbl_img = tk.Label(img_container, bg=self.get_card_bg())
+            lbl_img.pack()
+            
+            img_loaded = False
+            if foto_path:
+                full_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), foto_path)
+                if os.path.exists(full_path):
+                    try:
+                        img_pil = Image.open(full_path)
+                        img_pil = img_pil.resize((70, 70), Image.Resampling.LANCZOS)
+                        img_tk = ImageTk.PhotoImage(img_pil)
+                        self.img_references[f"top_prod_{producto}_{idx}"] = img_tk
+                        lbl_img.configure(image=img_tk)
+                        img_loaded = True
+                    except Exception as e:
+                        print(f"Error renderizando imagen en top ventas: {e}")
+                        
+            if not img_loaded:
+                lbl_img.destroy()
+                canvas = tk.Canvas(img_container, width=70, height=70, bg="#252547" if self.current_theme == "dark" else "#ffffff", bd=0, highlightthickness=0)
+                canvas.pack()
+                canvas.create_rectangle(20, 25, 50, 55, fill="#71717a", outline="")
+                canvas.create_arc(25, 15, 45, 35, start=0, extent=180, outline="#71717a", width=3)
+            
+            # Detalles
+            info_container = ttk.Frame(inner_card, style="Card.TFrame")
+            info_container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            
+            lbl_name = ttk.Label(info_container, text=producto, font=("Helvetica", 13, "bold"), style="Card.TLabel")
+            lbl_name.pack(anchor="w", pady=(2, 2))
+            
+            lbl_qty = ttk.Label(info_container, text=f"{self.tr('col_qty_sold')}: {cantidad}", font=("Helvetica", 10, "bold"), style="Card.TLabel")
+            lbl_qty.pack(anchor="w")
+            
+            # Monto y ganancias
+            fin_container = ttk.Frame(inner_card, style="Card.TFrame")
+            fin_container.pack(side=tk.RIGHT, padx=(15, 10))
+            
+            recaudado_fmt = f"${recaudado:,.2f}"
+            ganancia_fmt = f"${ganancia:,.2f}"
+            
+            lbl_rev = ttk.Label(fin_container, text=f"{self.tr('col_revenue')}: {recaudado_fmt}", font=("Helvetica", 9), style="Card.TLabel")
+            lbl_rev.pack(anchor="e")
+            
+            lbl_prof = ttk.Label(fin_container, text=f"{self.tr('col_profit_earned')}: {ganancia_fmt}", font=("Helvetica", 9, "bold"), foreground=self.primary_color, style="Card.TLabel")
+            lbl_prof.pack(anchor="e")
+            
+            # Aplicar colores del tema actual
+            if self.current_theme == "light":
+                self.actualizar_colores_widgets(card, "#ffffff", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+            else:
+                self.actualizar_colores_widgets(card, "#1d1d36", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+                
+            card.configure(bg=self.get_card_bg(), highlightbackground=border_color, highlightcolor=border_color)
+            
+        # Actualizar KPIs
+        self.lbl_star_prod_val.config(text=producto_estrella)
+        self.lbl_total_units_val.config(text=str(total_unidades))
+
+    def reconstruir_top_ventas_tab_textos(self):
+        if not hasattr(self, "lbl_top_history_title") or not self.lbl_top_history_title.winfo_exists():
+            return
+        self.lbl_top_history_title.configure(text=self.tr("top_ventas_title"))
+        self.lbl_star_prod_title.configure(text=self.tr("kpi_star_product"))
+        self.lbl_total_units_title.configure(text=self.tr("kpi_total_sold"))
+        self.actualizar_vista_top_ventas()
+
+    def build_pagos_tab(self):
+        container = ttk.Frame(self.tab_pagos)
+        container.pack(fill=tk.BOTH, expand=True, padx=20, pady=20)
+
+        # Cabecera de la pestaña
+        header_frame = ttk.Frame(container)
+        header_frame.pack(fill=tk.X, pady=(0, 15))
+
+        self.lbl_pagos_header = ttk.Label(header_frame, text=self.tr("pagos_header"), style="Section.TLabel")
+        self.lbl_pagos_header.pack(side=tk.LEFT, anchor="center")
+
+        # Botón para crear un nuevo pago
+        self.btn_new_pago = ttk.Button(header_frame, text=self.tr("btn_new_pago"), style="Primary.TButton", 
+                                       command=lambda: self.abrir_ventana_montos(None))
+        self.btn_new_pago.pack(side=tk.RIGHT, anchor="center")
+
+        # Listado de tarjetas de pagos
+        list_card = ttk.Frame(container, style="Card.TFrame", padding=15)
+        list_card.pack(fill=tk.BOTH, expand=True)
+
+        self.scroll_pagos = ScrollableFrame(list_card)
+        self.scroll_pagos.pack(fill=tk.BOTH, expand=True)
+
+    def actualizar_vista_pagos(self):
+        self.actualizar_lista_pagos()
+
+    def actualizar_lista_pagos(self):
+        if not hasattr(self, "scroll_pagos") or not self.scroll_pagos.winfo_exists():
+            return
+            
+        # Limpiar contenedor de tarjetas
+        for child in self.scroll_pagos.scrollable_frame.winfo_children():
+            child.destroy()
+            
+        self.pagos_lista_data = database.obtener_pagos()
+        
+        self.scroll_pagos.scrollable_frame.columnconfigure(0, weight=1)
+        
+        for idx, (id_pago, titulo, fecha, monto, detalles) in enumerate(self.pagos_lista_data):
+            # Tarjeta de pago
+            card = tk.Frame(self.scroll_pagos.scrollable_frame, 
+                            bg=self.get_card_bg(), 
+                            highlightthickness=2, 
+                            highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db", 
+                            highlightcolor=self.primary_color)
+            card.grid(row=idx, column=0, sticky="ew", pady=8, padx=5)
+            
+            # Contenedor interno
+            inner_card = ttk.Frame(card, style="Card.TFrame", padding=15)
+            inner_card.pack(fill=tk.BOTH, expand=True)
+            
+            # Detalles izquierdos (Título y Fecha)
+            info_frame = ttk.Frame(inner_card, style="Card.TFrame")
+            info_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            
+            lbl_title = ttk.Label(info_frame, text=titulo, font=("Helvetica", 12, "bold"), style="Card.TLabel")
+            lbl_title.pack(anchor="w", pady=(0, 2))
+            
+            lbl_date = ttk.Label(info_frame, text=fecha, font=("Helvetica", 10), style="Card.TLabel")
+            lbl_date.pack(anchor="w")
+            
+            # Monto total
+            monto_fmt = f"${monto:,.2f}"
+            lbl_monto = ttk.Label(inner_card, text=monto_fmt, font=("Helvetica", 13, "bold"), foreground=self.primary_color, style="Card.TLabel")
+            lbl_monto.pack(side=tk.LEFT, padx=25)
+            
+            # Botonera derecha (Abrir y Eliminar)
+            btn_frame = ttk.Frame(inner_card, style="Card.TFrame")
+            btn_frame.pack(side=tk.RIGHT)
+            
+            # Botón Abrir
+            btn_abrir = ttk.Button(
+                btn_frame, 
+                text=self.tr("btn_open_pago"), 
+                style="Primary.TButton", 
+                command=lambda pid=id_pago: self.abrir_ventana_montos(pid)
+            )
+            btn_abrir.pack(side=tk.LEFT, padx=(0, 8), ipady=2, ipadx=8)
+            
+            # Botón Eliminar
+            btn_eliminar = ttk.Button(
+                btn_frame, 
+                text=self.tr("btn_delete_amount"), 
+                style="Danger.TButton", 
+                command=lambda pid=id_pago: self.eliminar_pago_por_id(pid)
+            )
+            btn_eliminar.pack(side=tk.LEFT, ipady=2, ipadx=8)
+            
+            # Aplicar colores del tema actual
+            if self.current_theme == "light":
+                self.actualizar_colores_widgets(card, "#ffffff", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+            else:
+                self.actualizar_colores_widgets(card, "#1d1d36", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+                
+            card.configure(bg=self.get_card_bg(), 
+                           highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db", 
+                           highlightcolor=self.primary_color)
+
+    def nuevo_pago_formulario(self):
+        self.pago_id_actual = None
+
+    def eliminar_pago_por_id(self, pago_id):
+        confirm = messagebox.askyesno(self.tr("attention"), self.tr("pago_delete_confirm"))
+        if confirm:
+            try:
+                database.eliminar_pago(pago_id)
+                messagebox.showinfo(self.tr("success"), self.tr("delete_success"))
+                self.actualizar_lista_pagos()
+                self.nuevo_pago_formulario()
+            except Exception as e:
+                messagebox.showerror("Error", self.tr("delete_err", e=e))
+
+    def abrir_ventana_montos(self, pago_id=None):
+        win = tk.Toplevel(self.root)
+        win.title(self.tr("pago_box_title"))
+        win.geometry("550x650")
+        win.configure(bg="#131326" if self.current_theme == "dark" else "#f3f4f6")
+        win.resizable(False, False)
+        win.transient(self.root)
+        win.grab_set()
+
+        self.root.update_idletasks()
+        x = self.root.winfo_x() + (self.root.winfo_width() // 2) - 275
+        y = self.root.winfo_y() + (self.root.winfo_height() // 2) - 325
+        win.geometry(f"+{x}+{y}")
+
+        var_titulo = tk.StringVar()
+        var_fecha = tk.StringVar(value=datetime.date.today().strftime("%Y-%m-%d"))
+        var_concepto = tk.StringVar()
+        var_monto_item = tk.StringVar()
+        var_veinte_porciento = tk.StringVar(value="0.00")
+
+        def calcular_veinte_porciento(*args):
+            try:
+                val = float(var_monto_item.get())
+                var_veinte_porciento.set(f"{val * 0.20:.2f}")
+            except ValueError:
+                var_veinte_porciento.set("0.00")
+
+        var_monto_item.trace_add("write", calcular_veinte_porciento)
+        
+        items_montos = []
+        item_editando_idx = None
+
+        if pago_id is not None:
+            pago = database.obtener_pago_por_id(pago_id)
+            if pago:
+                _, titulo_bd, fecha_bd, _, detalles_bd = pago
+                var_titulo.set(titulo_bd)
+                var_fecha.set(fecha_bd)
+                if detalles_bd:
+                    try:
+                        items_montos = json.loads(detalles_bd)
+                    except Exception:
+                        items_montos = []
+
+        pad_frame = ttk.Frame(win, style="Card.TFrame", padding=20)
+        pad_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=15)
+
+        lbl_title = ttk.Label(pad_frame, text=self.tr("label_payment_name"), style="Card.TLabel")
+        lbl_title.pack(anchor="w", pady=(0, 2))
+        entry_title = tk.Entry(
+            pad_frame, 
+            textvariable=var_titulo, 
+            bg="#252547" if self.current_theme == "dark" else "#ffffff", 
+            fg="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            insertbackground="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            relief="flat", bd=0, font=("Helvetica", 10),
+            highlightthickness=1, 
+            highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db", 
+            highlightcolor=self.primary_color
+        )
+        entry_title.pack(fill=tk.X, pady=(0, 10), ipady=3)
+
+        row_header = ttk.Frame(pad_frame, style="Card.TFrame")
+        row_header.pack(fill=tk.X, pady=(0, 15))
+
+        date_col = ttk.Frame(row_header, style="Card.TFrame")
+        date_col.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 10))
+        lbl_pago_date = ttk.Label(date_col, text=self.tr("field_pago_date"), style="Card.TLabel")
+        lbl_pago_date.pack(anchor="w", pady=(0, 2))
+        
+        def cambiar_fecha_ventana():
+            modal = tk.Toplevel(win)
+            modal.title(self.tr("cal_modal_title"))
+            modal.geometry("300x350")
+            modal.configure(bg="#131326" if self.current_theme == "dark" else "#f3f4f6")
+            modal.resizable(False, False)
+            modal.transient(win)
+            modal.grab_set()
+            
+            mx = win.winfo_x() + (win.winfo_width() // 2) - 150
+            my = win.winfo_y() + (win.winfo_height() // 2) - 175
+            modal.geometry(f"+{mx}+{my}")
+            
+            try:
+                fecha_act = datetime.datetime.strptime(var_fecha.get(), "%Y-%m-%d")
+                dia, mes, anio = fecha_act.day, fecha_act.month, fecha_act.year
+            except ValueError:
+                dia, mes, anio = None, None, None
+
+            if self.current_theme == "light":
+                cal_bg, cal_fg, headers_bg, headers_fg = '#0284c7', '#ffffff', '#e5e7eb', '#4b5563'
+                select_bg, select_fg, normal_bg, normal_fg = '#0284c7', '#ffffff', '#ffffff', '#1f2937'
+                weekend_bg, weekend_fg, other_bg, other_fg, app_bg = '#f3f4f6', '#4b5563', '#f3f4f6', '#d1d5db', '#f3f4f6'
+            else:
+                cal_bg, cal_fg, headers_bg, headers_fg = '#00f2fe', '#131326', '#252547', '#ffffff'
+                select_bg, select_fg, normal_bg, normal_fg = '#3b82f6', '#ffffff', '#1d1d36', '#ffffff'
+                weekend_bg, weekend_fg, other_bg, other_fg, app_bg = '#1d1d36', '#a2a2d0', '#1d1d36', '#2d2d54', '#131326'
+
+            cal = Calendar(modal, selectmode='day', year=anio, month=mes, day=dia,
+                           background=cal_bg, foreground=cal_fg, headersbackground=headers_bg,
+                           headersforeground=headers_fg, selectbackground=select_bg,
+                           selectforeground=select_fg, normalbackground=normal_bg,
+                           normalforeground=normal_fg, weekendbackground=weekend_bg,
+                           weekendforeground=weekend_fg, othermonthbackground=other_bg,
+                           othermonthforeground=other_fg, date_pattern='yyyy-mm-dd',
+                           showweeknumbers=False)
+            cal.pack(pady=15, padx=15, fill=tk.BOTH, expand=True)
+
+            footer = tk.Frame(modal, bg=app_bg)
+            footer.pack(fill=tk.X, side=tk.BOTTOM, pady=(0, 15), padx=15)
+
+            def confirmar_cal():
+                var_fecha.set(cal.get_date())
+                modal.destroy()
+
+            ttk.Button(footer, text=self.tr("btn_cancel"), style="Secondary.TButton", command=modal.destroy).pack(side=tk.RIGHT, padx=5)
+            ttk.Button(footer, text=self.tr("btn_accept"), style="Primary.TButton", command=confirmar_cal).pack(side=tk.RIGHT, padx=5)
+            if self.current_theme == "light":
+                self.actualizar_colores_widgets(modal, "#f3f4f6", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+            else:
+                self.actualizar_colores_widgets(modal, "#131326", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+
+        btn_fecha_ventana = ttk.Button(date_col, textvariable=var_fecha, style="Secondary.TButton", command=cambiar_fecha_ventana)
+        btn_fecha_ventana.pack(fill=tk.X, ipady=1)
+
+        monto_col = ttk.Frame(row_header, style="Card.TFrame")
+        monto_col.pack(side=tk.RIGHT, fill=tk.X, expand=True)
+        lbl_pago_amount_title = ttk.Label(monto_col, text=self.tr("field_pago_amount"), style="Card.TLabel")
+        lbl_pago_amount_title.pack(anchor="w", pady=(0, 2))
+        lbl_total_acumulado = ttk.Label(monto_col, text="$0.00", font=("Helvetica", 14, "bold"), foreground=self.primary_color, style="Card.TLabel")
+        lbl_total_acumulado.pack(anchor="w")
+
+        input_card = ttk.LabelFrame(pad_frame, text=self.tr("field_pago_details"), style="Card.TFrame", padding=10)
+        input_card.pack(fill=tk.X, pady=(0, 15))
+
+        lbl_concept_lbl = ttk.Label(input_card, text=self.tr("label_concept"), style="Card.TLabel")
+        lbl_concept_lbl.grid(row=0, column=0, sticky="w", padx=5, pady=2)
+        entry_concept = tk.Entry(
+            input_card, 
+            textvariable=var_concepto, 
+            bg="#252547" if self.current_theme == "dark" else "#ffffff", 
+            fg="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            insertbackground="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            relief="flat", bd=0, font=("Helvetica", 10),
+            highlightthickness=1, 
+            highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db", 
+            highlightcolor=self.primary_color
+        )
+        entry_concept.grid(row=0, column=1, sticky="ew", padx=5, pady=2)
+
+        lbl_amount_lbl = ttk.Label(input_card, text=self.tr("label_amount_val"), style="Card.TLabel")
+        lbl_amount_lbl.grid(row=1, column=0, sticky="w", padx=5, pady=2)
+        entry_amount_item = tk.Entry(
+            input_card, 
+            textvariable=var_monto_item, 
+            bg="#252547" if self.current_theme == "dark" else "#ffffff", 
+            fg="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            insertbackground="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            relief="flat", bd=0, font=("Helvetica", 10),
+            highlightthickness=1, 
+            highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db", 
+            highlightcolor=self.primary_color
+        )
+        entry_amount_item.grid(row=1, column=1, sticky="ew", padx=5, pady=2)
+
+        # Campo: 20% del Monto (cuadro de texto aparte)
+        lbl_veinte_lbl = ttk.Label(input_card, text=self.tr("label_20_percent"), style="Card.TLabel")
+        lbl_veinte_lbl.grid(row=2, column=0, sticky="w", padx=5, pady=2)
+        entry_veinte = tk.Entry(
+            input_card, 
+            textvariable=var_veinte_porciento, 
+            state="readonly",
+            bg="#1d1d36" if self.current_theme == "dark" else "#e5e7eb", 
+            fg="#ffffff" if self.current_theme == "dark" else "#1f2937", 
+            relief="flat", bd=0, font=("Helvetica", 10),
+            highlightthickness=1, 
+            highlightbackground="#2d2d54" if self.current_theme == "dark" else "#d1d5db"
+        )
+        entry_veinte.grid(row=2, column=1, sticky="ew", padx=5, pady=2)
+        entry_veinte.configure(readonlybackground="#1d1d36" if self.current_theme == "dark" else "#e5e7eb")
+
+        input_card.columnconfigure(1, weight=1)
+
+        btn_add_item = ttk.Button(input_card, text=self.tr("btn_add_amount"), style="Primary.TButton")
+        btn_add_item.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(10, 2))
+
+        # Definir botones inferiores y empacarlos de abajo hacia arriba
+        btn_save_all = ttk.Button(pad_frame, text=self.tr("btn_save_payment_record"), style="Primary.TButton")
+        btn_save_all.pack(fill=tk.X, side=tk.BOTTOM, ipady=4)
+
+        table_actions = ttk.Frame(pad_frame, style="Card.TFrame")
+        table_actions.pack(fill=tk.X, side=tk.BOTTOM, pady=(10, 10))
+
+        btn_edit_item = ttk.Button(table_actions, text=self.tr("btn_edit_amount"), style="Secondary.TButton")
+        btn_edit_item.pack(side=tk.LEFT, padx=(0, 5))
+        
+        btn_delete_item = ttk.Button(table_actions, text=self.tr("btn_delete_amount"), style="Danger.TButton")
+        btn_delete_item.pack(side=tk.LEFT)
+
+        # Ahora el contenedor de la tabla toma el espacio restante en el centro
+        table_frame = ttk.Frame(pad_frame)
+        table_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 5))
+
+        table_scroll = ttk.Scrollbar(table_frame, orient="vertical")
+        table_scroll.pack(side=tk.RIGHT, fill=tk.Y)
+
+        cols = ("concepto", "monto")
+        tree_montos = ttk.Treeview(table_frame, columns=cols, show="headings", yscrollcommand=table_scroll.set)
+        tree_montos.heading("concepto", text=self.tr("col_concept"))
+        tree_montos.heading("monto", text=self.tr("col_amount"))
+        tree_montos.column("concepto", width=250, anchor="w")
+        tree_montos.column("monto", width=120, anchor="e")
+        tree_montos.pack(fill=tk.BOTH, expand=True)
+        table_scroll.config(command=tree_montos.yview)
+
+        def recalcular_total():
+            tot = sum(float(x["monto"]) for x in items_montos)
+            lbl_total_acumulado.configure(text=f"${tot:,.2f}")
+
+        def refrescar_tabla():
+            for child in tree_montos.get_children():
+                tree_montos.delete(child)
+            for idx, item in enumerate(items_montos):
+                monto_val = float(item["monto"])
+                tree_montos.insert("", tk.END, iid=str(idx), values=(item["concepto"], f"${monto_val:,.2f}"))
+            recalcular_total()
+
+        def agregar_o_actualizar_monto():
+            nonlocal item_editando_idx
+            concepto = var_concepto.get().strip()
+            monto_str = var_monto_item.get().strip()
+
+            if not concepto:
+                messagebox.showwarning(self.tr("attention"), self.tr("concept_required"), parent=win)
+                return
+            try:
+                monto = float(monto_str)
+                if monto < 0:
+                    raise ValueError()
+            except ValueError:
+                messagebox.showwarning(self.tr("attention"), self.tr("amount_invalid"), parent=win)
+                return
+
+            if item_editando_idx is None:
+                items_montos.append({"concepto": concepto, "monto": monto})
+            else:
+                items_montos[item_editando_idx] = {"concepto": concepto, "monto": monto}
+                item_editando_idx = None
+                btn_add_item.configure(text=self.tr("btn_add_amount"))
+
+            var_concepto.set("")
+            var_monto_item.set("")
+            refrescar_tabla()
+
+        def cargar_item_para_editar():
+            nonlocal item_editando_idx
+            selection = tree_montos.selection()
+            if not selection:
+                return
+            idx = int(selection[0])
+            item = items_montos[idx]
+            item_editando_idx = idx
+            
+            var_concepto.set(item["concepto"])
+            var_monto_item.set(str(item["monto"]))
+            btn_add_item.configure(text=self.tr("btn_update_amount"))
+
+        def eliminar_item_tabla():
+            nonlocal item_editando_idx
+            selection = tree_montos.selection()
+            if not selection:
+                return
+            idx = int(selection[0])
+            items_montos.pop(idx)
+            item_editando_idx = None
+            btn_add_item.configure(text=self.tr("btn_add_amount"))
+            var_concepto.set("")
+            var_monto_item.set("")
+            refrescar_tabla()
+
+        def guardar_pago_completo():
+            titulo = var_titulo.get().strip()
+            fecha = var_fecha.get().strip()
+
+            if not titulo:
+                messagebox.showwarning(self.tr("attention"), self.tr("payment_name_required"), parent=win)
+                return
+
+            monto_total = sum(float(x["monto"]) for x in items_montos)
+            detalles_json = json.dumps(items_montos)
+
+            try:
+                if pago_id is None:
+                    database.registrar_pago(titulo, fecha, monto_total, detalles_json)
+                else:
+                    database.actualizar_pago(pago_id, titulo, fecha, monto_total, detalles_json)
+
+                messagebox.showinfo(self.tr("success"), self.tr("pago_save_success"), parent=win)
+                self.actualizar_lista_pagos()
+                self.nuevo_pago_formulario()
+                win.destroy()
+            except Exception as e:
+                messagebox.showerror("Error", self.tr("save_err", e=e), parent=win)
+
+        btn_add_item.configure(command=agregar_o_actualizar_monto)
+        btn_edit_item.configure(command=cargar_item_para_editar)
+        btn_delete_item.configure(command=eliminar_item_tabla)
+        btn_save_all.configure(command=guardar_pago_completo)
+
+        refrescar_tabla()
+
+        if self.current_theme == "light":
+            self.actualizar_colores_widgets(win, "#f3f4f6", "#ffffff", "#1f2937", "#4b5563", "#ffffff", "#1f2937", "#d1d5db")
+        else:
+            self.actualizar_colores_widgets(win, "#131326", "#1d1d36", "#ffffff", "#a2a2d0", "#252547", "#ffffff", "#2d2d54")
+
+    def reconstruir_pagos_tab_textos(self):
+        if not hasattr(self, "lbl_pagos_header") or not self.lbl_pagos_header.winfo_exists():
+            return
+        self.lbl_pagos_header.configure(text=self.tr("pagos_header"))
+        self.btn_new_pago.configure(text=self.tr("btn_new_pago"))
+        self.actualizar_lista_pagos()
 
 
 if __name__ == "__main__":
